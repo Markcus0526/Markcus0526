@@ -46,17 +46,17 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 
 ---
 
-## Rust Trending (2026-12-05 16:55:12)
+## Rust Trending (2026-12-06 06:44:56)
 
 ### Top Trending Rust Repositories
 
 | Name | Developer | Stars | Description |
 |------|-----------|-------|-------------|
 | [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.6k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
-| [cc-switch](https://www.github.com/farion1231/cc-switch) | farion1231 | 159.3k | A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io |
+| [cc-switch](https://www.github.com/farion1231/cc-switch) | farion1231 | 159.4k | A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io |
 | [codex](https://www.github.com/openai/codex) | openai | 137.4k | Lightweight coding agent that runs in your terminal |
 | [rustdesk](https://www.github.com/rustdesk/rustdesk) | rustdesk | 133.4k | An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer. |
-| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 122.4k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
+| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 122.6k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
 | [rust](https://www.github.com/rust-lang/rust) | rust-lang | 122.4k | Empowering everyone to build reliable and efficient software. |
 | [tauri](https://www.github.com/tauri-apps/tauri) | tauri-apps | 113.6k | Build smaller, faster, and more secure desktop and mobile applications with a web frontend. |
 | [deno](https://www.github.com/denoland/deno) | denoland | 109.1k | A modern runtime for JavaScript and TypeScript. |
@@ -69,11 +69,11 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 |------|-----------|-------|-------------|
 | [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.6k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
 | [codex](https://www.github.com/openai/codex) | openai | 137.4k | Lightweight coding agent that runs in your terminal |
-| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 122.4k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
+| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 122.6k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
 | [rtk](https://www.github.com/rtk-ai/rtk) | rtk-ai | 88.9k | CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies |
 | [openinterpreter](https://www.github.com/openinterpreter/openinterpreter) | openinterpreter | 69.0k | A coding agent for open models like Kimi K3.1 and GLM 5.3 |
 | [warp](https://www.github.com/warpdotdev/warp) | warpdotdev | 66.2k | Warp is an agentic development environment, born out of the terminal. |
 | [meilisearch](https://www.github.com/meilisearch/meilisearch) | meilisearch | 60.1k | A lightning-fast search engine API bringing AI-powered hybrid search to your sites and applications. |
 | [goose](https://www.github.com/aaif-goose/goose) | aaif-goose | 57.3k | an open source, extensible AI agent that goes beyond code suggestions - install, execute, edit, and test with any LLM |
-| [agent-browser](https://www.github.com/vercel-labs/agent-browser) | vercel-labs | 55.6k | Browser automation CLI for AI agents |
-| [herdr](https://www.github.com/herdrdev/herdr) | herdrdev | 54.3k | the runtime your coding agents live on |
+| [agent-browser](https://www.github.com/vercel-labs/agent-browser) | vercel-labs | 55.7k | Browser automation CLI for AI agents |
+| [herdr](https://www.github.com/herdrdev/herdr) | herdrdev | 54.4k | the runtime your coding agents live on |
