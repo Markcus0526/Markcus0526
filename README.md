@@ -46,32 +46,32 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 
 ---
 
-## Rust Trending (2026-12-13 12:38:20)
+## Rust Trending (2026-12-14 06:12:40)
 
 ### Top Trending Rust Repositories
 
 | Name | Developer | Stars | Description |
 |------|-----------|-------|-------------|
-| [opencode](https://www.github.com/anomalyco/opencode) | anomalyco | 232.7k | The open source coding agent. |
-| [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.6k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
-| [cc-switch](https://www.github.com/farion1231/cc-switch) | farion1231 | 160.9k | A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io |
-| [codex](https://www.github.com/openai/codex) | openai | 138.2k | Lightweight coding agent that runs in your terminal |
-| [rustdesk](https://www.github.com/rustdesk/rustdesk) | rustdesk | 135.1k | An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer. |
-| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 126.0k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
+| [opencode](https://www.github.com/anomalyco/opencode) | anomalyco | 232.9k | The open source coding agent. |
+| [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.5k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
+| [cc-switch](https://www.github.com/farion1231/cc-switch) | farion1231 | 161.0k | A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io |
+| [codex](https://www.github.com/openai/codex) | openai | 138.3k | Lightweight coding agent that runs in your terminal |
+| [rustdesk](https://www.github.com/rustdesk/rustdesk) | rustdesk | 135.2k | An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer. |
+| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 126.2k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
 | [rust](https://www.github.com/rust-lang/rust) | rust-lang | 122.6k | Empowering everyone to build reliable and efficient software. |
 | [tauri](https://www.github.com/tauri-apps/tauri) | tauri-apps | 113.6k | Build smaller, faster, and more secure desktop and mobile applications with a web frontend. |
 | [deno](https://www.github.com/denoland/deno) | denoland | 109.1k | A modern runtime for JavaScript and TypeScript. |
-| [RuView](https://www.github.com/ruvnet/RuView) | ruvnet | 107.2k | π RuView turns commodity WiFi signals into real-time spatial intelligence, vital sign monitoring, and presence detection — all without a single pixel of video. |
+| [RuView](https://www.github.com/ruvnet/RuView) | ruvnet | 107.3k | π RuView turns commodity WiFi signals into real-time spatial intelligence, vital sign monitoring, and presence detection — all without a single pixel of video. |
 
 ### Top Trending Rust Agent Repositories
 
 | Name | Developer | Stars | Description |
 |------|-----------|-------|-------------|
-| [opencode](https://www.github.com/anomalyco/opencode) | anomalyco | 232.7k | The open source coding agent. |
-| [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.6k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
-| [codex](https://www.github.com/openai/codex) | openai | 138.2k | Lightweight coding agent that runs in your terminal |
-| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 126.0k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
-| [rtk](https://www.github.com/rtk-ai/rtk) | rtk-ai | 89.7k | CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies |
+| [opencode](https://www.github.com/anomalyco/opencode) | anomalyco | 232.9k | The open source coding agent. |
+| [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.5k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
+| [codex](https://www.github.com/openai/codex) | openai | 138.3k | Lightweight coding agent that runs in your terminal |
+| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 126.2k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
+| [rtk](https://www.github.com/rtk-ai/rtk) | rtk-ai | 89.8k | CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies |
 | [openinterpreter](https://www.github.com/openinterpreter/openinterpreter) | openinterpreter | 69.1k | A coding agent for open models like Kimi K3.1 and GLM 5.3 |
 | [warp](https://www.github.com/warpdotdev/warp) | warpdotdev | 66.3k | Warp is an agentic development environment, born out of the terminal. |
 | [meilisearch](https://www.github.com/meilisearch/meilisearch) | meilisearch | 60.2k | A lightning-fast search engine API bringing AI-powered hybrid search to your sites and applications. |
