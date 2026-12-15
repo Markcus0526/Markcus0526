@@ -319,8 +319,6 @@ impl Model {
             (self.supports("reasoning"), "🧠"),
             (self.supports("tools"), "🛠️"),
             (self.is_open_weight == Some(true), "🔓"),
-            (self.is_moderated(), "🚧"),
-            (self.has_policy_note(), "⚠️"),
         ]
         .iter()
         .filter(|(enabled, _)| *enabled)
@@ -329,6 +327,21 @@ impl Model {
 
         if icons.is_empty() {
             "💬".to_string()
+        } else {
+            icons.join(" ")
+        }
+    }
+
+    // "🚧 ⚠️", or "-" when no restriction is known
+    fn restrictions(&self) -> String {
+        let icons: Vec<&str> = [(self.is_moderated(), "🚧"), (self.has_policy_note(), "⚠️")]
+            .iter()
+            .filter(|(enabled, _)| *enabled)
+            .map(|(_, icon)| *icon)
+            .collect();
+
+        if icons.is_empty() {
+            "-".to_string()
         } else {
             icons.join(" ")
         }
@@ -540,14 +553,18 @@ fn short_link(models: &[&Model], slug: &str) -> String {
     }
 }
 
-// Model, provider and capabilities cells for a row that starts from a rankings-page slug
+// Model, provider and "capabilities | restrictions" cells for a row that starts from a rankings-page slug
 fn identity_cells(model: Option<&Model>, slug: &str, now: DateTime<Utc>) -> (String, String, String) {
     match model {
-        Some(model) => (model.model_cell(now), model.provider_cell(), model.capabilities()),
+        Some(model) => (
+            model.model_cell(now),
+            model.provider_cell(),
+            format!("{} | {}", model.capabilities(), model.restrictions()),
+        ),
         None => (
             format!("**{}**", fallback_link(slug)),
             fallback_provider(slug),
-            "-".to_string(),
+            "- | -".to_string(),
         ),
     }
 }
@@ -723,7 +740,7 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
 
     // Icon legend, shown before the tables that use it
     content.push_str(
-        "> **Icons:** 👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🚧 moderated · ⚠️ usage limits, see Known Usage Restrictions below · 🔥 released in the last 7 days\n>\n> 🚧 **Moderated** means the provider screens prompts against its usage policy and may refuse requests it classifies as harmful or illegal, which can also block legitimate security or reverse-engineering work.\n",
+        "> **Capabilities:** 👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days\n>\n> **Restrictions:** 🚧 moderated · ⚠️ usage limits, see Known Usage Restrictions below · - none known\n>\n> 🚧 **Moderated** means the provider screens prompts against its usage policy and may refuse requests it classifies as harmful or illegal, which can also block legitimate security or reverse-engineering work.\n",
     );
     content.push('\n');
 
@@ -745,8 +762,8 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
         let top_share = dev_ranking.first().map(|(_, share)| *share).unwrap_or(0.0);
 
         content.push_str("### 🏆 Best Models for Development\n\n");
-        content.push_str("| # | Model | Provider | Capabilities | Dev Share | Intelligence | Context | Price / 1M tokens |\n");
-        content.push_str("|:-:|-------|:--------:|:------------:|:---------:|:------------:|:-------:|:-----------------:|\n");
+        content.push_str("| # | Model | Provider | Capabilities | Restrictions | Dev Share | Intelligence | Context | Price / 1M tokens |\n");
+        content.push_str("|:-:|-------|:--------:|:------------:|:------------:|:---------:|:------------:|:-------:|:-----------------:|\n");
 
         for (index, (slug, share)) in dev_ranking.iter().take(TOP_N).enumerate() {
             let model = find_model(&models, slug);
@@ -825,16 +842,17 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
     });
 
     content.push_str("### 🆓 Best Free Models for Coding\n\n");
-    content.push_str("| # | Model | Provider | Capabilities | Intelligence | Tokens / week | Context | Max Output |\n");
-    content.push_str("|:-:|-------|:--------:|:------------:|:------------:|:-------------:|:-------:|:----------:|\n");
+    content.push_str("| # | Model | Provider | Capabilities | Restrictions | Intelligence | Tokens / week | Context | Max Output |\n");
+    content.push_str("|:-:|-------|:--------:|:------------:|:------------:|:------------:|:-------------:|:-------:|:----------:|\n");
 
     for (index, (model, tokens, score)) in free_coding.iter().take(TOP_N).enumerate() {
         content.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
             rank_cell(index),
             model.model_cell(now),
             model.provider_cell(),
             model.capabilities(),
+            model.restrictions(),
             format_score(*score),
             tokens.map(|tokens| format!("**{}**", format_volume(tokens))).unwrap_or_else(|| "-".to_string()),
             format_tokens(model.context_length),
@@ -849,8 +867,8 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
     // Most used models; skipped when the rankings page could not be read
     if let Some(top) = page.leaderboard.first() {
         content.push_str("### 📊 Most Used Models This Week\n\n");
-        content.push_str("| # | Model | Provider | Capabilities | Tokens / week | Trend | Price / 1M tokens |\n");
-        content.push_str("|:-:|-------|:--------:|:------------:|:-------------:|:-----:|:-----------------:|\n");
+        content.push_str("| # | Model | Provider | Capabilities | Restrictions | Tokens / week | Trend | Price / 1M tokens |\n");
+        content.push_str("|:-:|-------|:--------:|:------------:|:------------:|:-------------:|:-----:|:-----------------:|\n");
 
         for (index, ranking) in page.leaderboard.iter().take(TOP_N).enumerate() {
             let slug = ranking.slug();
@@ -877,16 +895,17 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
 
     // Newly released models
     content.push_str("### 🆕 Newly Released Models\n\n");
-    content.push_str("| # | Model | Provider | Capabilities | Context | Price / 1M tokens | Released |\n");
-    content.push_str("|:-:|-------|:--------:|:------------:|:-------:|:-----------------:|:--------:|\n");
+    content.push_str("| # | Model | Provider | Capabilities | Restrictions | Context | Price / 1M tokens | Released |\n");
+    content.push_str("|:-:|-------|:--------:|:------------:|:------------:|:-------:|:-----------------:|:--------:|\n");
 
     for (index, model) in unique.iter().take(TOP_N).enumerate() {
         content.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} | {} |\n",
             index + 1,
             model.model_cell(now),
             model.provider_cell(),
             model.capabilities(),
+            model.restrictions(),
             format_tokens(model.context_length),
             model.price_cell(),
             model.released_cell(now)
