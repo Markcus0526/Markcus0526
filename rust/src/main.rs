@@ -7,31 +7,47 @@ use std::fs;
 
 const MODELS_URL: &str = "https://openrouter.ai/api/v1/models";
 const MODEL_PREFIX: &str = "https://openrouter.ai/";
+const BADGE_PREFIX: &str = "https://img.shields.io/badge/";
 const README_PATH: &str = "../README.md";
 const START_MARKER: &str = "<!-- AI-TRENDING:START -->";
 const END_MARKER: &str = "<!-- AI-TRENDING:END -->";
 const TOP_N: usize = 10;
+const NEW_DAYS: i64 = 7;
+const SUMMARY_CHARS: usize = 110;
+const BAR_WIDTH: usize = 12;
 
 #[derive(Debug, Deserialize)]
 struct Model {
     id: String,
     name: String,
     created: i64,
+    description: Option<String>,
     context_length: Option<u64>,
+    is_open_weight: Option<bool>,
     architecture: Option<Architecture>,
     pricing: Pricing,
+    top_provider: Option<TopProvider>,
+    #[serde(default)]
+    supported_parameters: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct Architecture {
     #[serde(default)]
     input_modalities: Vec<String>,
+    #[serde(default)]
+    output_modalities: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct Pricing {
     prompt: Option<String>,
     completion: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct TopProvider {
+    max_completion_tokens: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -76,17 +92,103 @@ impl Model {
         format!("[{}]({}{})", title, MODEL_PREFIX, self.id)
     }
 
+    fn days_old(&self, now: DateTime<Utc>) -> i64 {
+        (now.timestamp() - self.created).max(0) / 86_400
+    }
+
+    fn is_new(&self, now: DateTime<Utc>) -> bool {
+        self.days_old(now) < NEW_DAYS
+    }
+
     fn released(&self) -> String {
         DateTime::from_timestamp(self.created, 0)
             .map(|date| date.format("%Y-%m-%d").to_string())
             .unwrap_or_default()
     }
 
-    fn modalities(&self) -> String {
-        self.architecture
-            .as_ref()
-            .map(|architecture| architecture.input_modalities.join(", "))
-            .unwrap_or_default()
+    // "Dec 14<br><sub>1d ago</sub>"
+    fn released_cell(&self, now: DateTime<Utc>) -> String {
+        let date = DateTime::from_timestamp(self.created, 0)
+            .map(|date| date.format("%b %d, %Y").to_string())
+            .unwrap_or_default();
+        let age = match self.days_old(now) {
+            0 => "today".to_string(),
+            days if days < 60 => format!("{}d ago", days),
+            days if days < 365 => format!("{}mo ago", days / 30),
+            days => format!("{}y ago", days / 365),
+        };
+
+        format!("{}<br><sub>{}</sub>", date, age)
+    }
+
+    // "**[title](link)** 🔥<br><sub>Provider · first sentence of the description</sub>"
+    fn model_cell(&self, now: DateTime<Utc>) -> String {
+        let (provider, _) = self.provider_and_title();
+        let badge = if self.is_new(now) { " 🔥" } else { "" };
+        let summary = summarize(self.description.as_deref().unwrap_or_default());
+        let separator = if summary.is_empty() { "" } else { " · " };
+
+        format!(
+            "**{}**{}<br><sub>{}{}{}</sub>",
+            self.link(),
+            badge,
+            provider,
+            separator,
+            summary
+        )
+    }
+
+    fn capabilities(&self) -> String {
+        let input = |kind: &str| {
+            self.architecture
+                .as_ref()
+                .is_some_and(|architecture| architecture.input_modalities.iter().any(|m| m == kind))
+        };
+        let output = |kind: &str| {
+            self.architecture
+                .as_ref()
+                .is_some_and(|architecture| architecture.output_modalities.iter().any(|m| m == kind))
+        };
+        let supports = |parameter: &str| self.supported_parameters.iter().any(|p| p == parameter);
+
+        let icons: Vec<&str> = [
+            (input("image"), "👁️"),
+            (input("audio"), "🎧"),
+            (input("video"), "🎬"),
+            (output("image"), "🎨"),
+            (supports("reasoning"), "🧠"),
+            (supports("tools"), "🛠️"),
+            (self.is_open_weight == Some(true), "🔓"),
+        ]
+        .iter()
+        .filter(|(enabled, _)| *enabled)
+        .map(|(_, icon)| *icon)
+        .collect();
+
+        if icons.is_empty() {
+            "💬".to_string()
+        } else {
+            icons.join(" ")
+        }
+    }
+
+    fn price_cell(&self) -> String {
+        let input = format_price(&self.pricing.prompt);
+        let output = format_price(&self.pricing.completion);
+
+        if input == output && !input.starts_with('$') {
+            format!("**{}**", input) // "Free", "varies" or "-"
+        } else {
+            format!("**{}** in<br>**{}** out", input, output)
+        }
+    }
+
+    fn max_output(&self) -> String {
+        format_tokens(
+            self.top_provider
+                .as_ref()
+                .and_then(|provider| provider.max_completion_tokens),
+        )
     }
 }
 
@@ -102,14 +204,56 @@ fn capitalize(text: &str) -> String {
     }
 }
 
-fn format_context(length: Option<u64>) -> String {
-    match length {
-        Some(length) if length >= 1_000_000 => {
-            let millions = format!("{:.2}", length as f64 / 1_000_000.0);
+// "[Muse Ember](/meta/muse-ember) is fast" -> "Muse Ember is fast"
+fn strip_links(text: &str) -> String {
+    let mut result = String::new();
+    let mut rest = text;
+
+    while let Some(open) = rest.find('[') {
+        let label_end = rest[open..].find("](").map(|index| open + index);
+        let url_end = label_end.and_then(|index| rest[index..].find(')').map(|end| index + end));
+
+        match (label_end, url_end) {
+            (Some(label_end), Some(url_end)) => {
+                result.push_str(&rest[..open]);
+                result.push_str(&rest[open + 1..label_end]);
+                rest = &rest[url_end + 1..];
+            }
+            _ => break,
+        }
+    }
+    result.push_str(rest);
+
+    result
+}
+
+// First sentence of the description, safe to put inside a table cell
+fn summarize(description: &str) -> String {
+    let text: String = escape_cell(&strip_links(description))
+        .chars()
+        .filter(|c| !matches!(c, '<' | '>' | '*' | '`' | '[' | ']'))
+        .collect();
+    let sentence = match text.find(". ") {
+        Some(end) => &text[..end],
+        None => text.trim_end_matches(['.', '…']),
+    };
+
+    if sentence.chars().count() > SUMMARY_CHARS {
+        let cut: String = sentence.chars().take(SUMMARY_CHARS).collect();
+        format!("{}…", cut.trim_end())
+    } else {
+        sentence.to_string()
+    }
+}
+
+fn format_tokens(count: Option<u64>) -> String {
+    match count {
+        Some(count) if count >= 1_000_000 => {
+            let millions = format!("{:.2}", count as f64 / 1_000_000.0);
             format!("{}M", millions.trim_end_matches('0').trim_end_matches('.'))
         }
-        Some(length) if length >= 1_000 => format!("{:.0}K", length as f64 / 1_000.0),
-        Some(length) => length.to_string(),
+        Some(count) if count >= 1_000 => format!("{:.0}K", count as f64 / 1_000.0),
+        Some(count) => count.to_string(),
         None => "-".to_string(),
     }
 }
@@ -131,6 +275,29 @@ fn format_price(per_token: &Option<String>) -> String {
         let price = format!("{:.3}", per_million);
         format!("${}", price.strip_suffix('0').unwrap_or(&price))
     }
+}
+
+// shields.io static badge; "-" and "_" are escaped by doubling, spaces become "_"
+fn badge(label: &str, value: &str, color: &str) -> String {
+    let encode = |text: &str| text.replace('-', "--").replace('_', "__").replace(' ', "_");
+
+    format!(
+        "<img src=\"{}{}-{}-{}?style=for-the-badge\" alt=\"{}: {}\">",
+        BADGE_PREFIX,
+        encode(label),
+        encode(value),
+        color,
+        label,
+        value
+    )
+}
+
+// "████████░░░░" scaled against the largest value
+fn bar(value: usize, max: usize) -> String {
+    let filled = ((value * BAR_WIDTH) as f64 / max.max(1) as f64).round() as usize;
+    let filled = filled.clamp(1, BAR_WIDTH);
+
+    format!("{}{}", "█".repeat(filled), "░".repeat(BAR_WIDTH - filled))
 }
 
 async fn fetch_models() -> Result<Vec<Model>, Box<dyn std::error::Error>> {
@@ -155,7 +322,16 @@ async fn fetch_models() -> Result<Vec<Model>, Box<dyn std::error::Error>> {
     Ok(models)
 }
 
+struct Provider<'a> {
+    name: String,
+    models: usize,
+    free: usize,
+    open_weight: usize,
+    latest: &'a Model,
+}
+
 fn build_section(models: &[Model]) -> String {
+    let now = Utc::now();
     let models: Vec<&Model> = models.iter().filter(|model| !model.is_alias()).collect();
     let plain_ids: HashSet<&str> = models
         .iter()
@@ -169,82 +345,120 @@ fn build_section(models: &[Model]) -> String {
         .filter(|model| !model.is_variant() || !plain_ids.contains(model.base_id()))
         .copied()
         .collect();
+    let free: Vec<&Model> = models.iter().filter(|model| model.is_free()).copied().collect();
+
+    // Grouped by display name so "meta" and "meta-llama" count as one provider;
+    // models are newest first, so the first one seen is the latest
+    let mut providers: Vec<Provider> = Vec::new();
+    let mut provider_index: HashMap<String, usize> = HashMap::new();
+
+    for model in unique.iter().filter(|model| model.author() != "openrouter") {
+        let (name, _) = model.provider_and_title();
+        let index = *provider_index.entry(name.clone()).or_insert_with(|| {
+            providers.push(Provider { name, models: 0, free: 0, open_weight: 0, latest: model });
+            providers.len() - 1
+        });
+
+        providers[index].models += 1;
+        if model.is_open_weight == Some(true) {
+            providers[index].open_weight += 1;
+        }
+    }
+    for model in &free {
+        let (name, _) = model.provider_and_title();
+        if let Some(&index) = provider_index.get(&name) {
+            providers[index].free += 1;
+        }
+    }
+    providers.sort_by(|a, b| b.models.cmp(&a.models));
+
+    let new_count = unique.iter().filter(|model| model.is_new(now)).count();
 
     let mut content = String::new();
+    content.push_str("## 🤖 AI Model Trending\n\n");
+
+    // Summary badges
+    content.push_str("<div align=\"center\">\n\n");
     content.push_str(&format!(
-        "## 🤖 AI Model Trending ({} UTC)\n\n",
-        Utc::now().format("%Y-%m-%d %H:%M:%S")
+        "{}\n{}\n{}\n{}\n{}\n\n",
+        badge("Models", &unique.len().to_string(), "6366f1"),
+        badge("Providers", &providers.len().to_string(), "0ea5e9"),
+        badge("Free", &free.len().to_string(), "22c55e"),
+        badge("New this week", &new_count.to_string(), "f97316"),
+        badge("Updated", &now.format("%Y-%m-%d").to_string(), "64748b")
     ));
     content.push_str(&format!(
-        "Tracking **{}** models on [OpenRouter](https://openrouter.ai/models).\n\n",
-        unique.len()
+        "<sub>Live data from [OpenRouter](https://openrouter.ai/models) · refreshed daily · last run {} UTC</sub>\n\n",
+        now.format("%Y-%m-%d %H:%M")
     ));
+    content.push_str("</div>\n\n");
 
     // Newly released models
     content.push_str("### 🆕 Newly Released Models\n\n");
-    content.push_str("| Model | Provider | Released | Context | Input $/1M | Output $/1M |\n");
-    content.push_str("|-------|----------|----------|---------|------------|-------------|\n");
+    content.push_str("| # | Model | Capabilities | Context | Price / 1M tokens | Released |\n");
+    content.push_str("|:-:|-------|:------------:|:-------:|:-----------------:|:--------:|\n");
 
-    for model in unique.iter().take(TOP_N) {
-        let (provider, _) = model.provider_and_title();
+    for (index, model) in unique.iter().take(TOP_N).enumerate() {
         content.push_str(&format!(
             "| {} | {} | {} | {} | {} | {} |\n",
-            model.link(),
-            provider,
-            model.released(),
-            format_context(model.context_length),
-            format_price(&model.pricing.prompt),
-            format_price(&model.pricing.completion)
+            index + 1,
+            model.model_cell(now),
+            model.capabilities(),
+            format_tokens(model.context_length),
+            model.price_cell(),
+            model.released_cell(now)
         ));
     }
 
     // Free models
     content.push_str("\n### 🆓 Latest Free Models\n\n");
-    content.push_str("| Model | Provider | Released | Context | Input |\n");
-    content.push_str("|-------|----------|----------|---------|-------|\n");
+    content.push_str("| # | Model | Capabilities | Context | Max Output | Released |\n");
+    content.push_str("|:-:|-------|:------------:|:-------:|:----------:|:--------:|\n");
 
-    for model in models.iter().filter(|model| model.is_free()).take(TOP_N) {
-        let (provider, _) = model.provider_and_title();
+    for (index, model) in free.iter().take(TOP_N).enumerate() {
         content.push_str(&format!(
-            "| {} | {} | {} | {} | {} |\n",
-            model.link(),
-            provider,
-            model.released(),
-            format_context(model.context_length),
-            model.modalities()
+            "| {} | {} | {} | {} | {} | {} |\n",
+            index + 1,
+            model.model_cell(now),
+            model.capabilities(),
+            format_tokens(model.context_length),
+            model.max_output(),
+            model.released_cell(now)
         ));
     }
 
-    // Providers ranked by catalog size; models are newest first, so the first one seen is the latest
-    // Grouped by display name so "meta" and "meta-llama" count as one provider
-    let mut providers: Vec<(String, usize, &Model)> = Vec::new();
-    let mut provider_index: HashMap<String, usize> = HashMap::new();
-
-    for model in unique.iter().filter(|model| model.author() != "openrouter") {
-        let (provider, _) = model.provider_and_title();
-        match provider_index.get(&provider) {
-            Some(&index) => providers[index].1 += 1,
-            None => {
-                provider_index.insert(provider.clone(), providers.len());
-                providers.push((provider, 1, model));
-            }
-        }
-    }
-    providers.sort_by(|a, b| b.1.cmp(&a.1));
+    // Providers ranked by catalog size
+    let max_models = providers.first().map(|provider| provider.models).unwrap_or(1);
 
     content.push_str("\n### 🏢 Most Active Providers\n\n");
-    content.push_str("| Provider | Models | Latest Model | Released |\n");
-    content.push_str("|----------|--------|--------------|----------|\n");
+    content.push_str("| # | Provider | Models | Share | 🆓 Free | 🔓 Open | Latest Model |\n");
+    content.push_str("|:-:|----------|--------|:-----:|:------:|:------:|--------------|\n");
 
-    for (provider, count, latest) in providers.iter().take(TOP_N) {
+    for (index, provider) in providers.iter().take(TOP_N).enumerate() {
+        let medal = match index {
+            0 => "🥇".to_string(),
+            1 => "🥈".to_string(),
+            2 => "🥉".to_string(),
+            _ => (index + 1).to_string(),
+        };
+
         content.push_str(&format!(
-            "| {} | {} | {} | {} |\n",
-            provider,
-            count,
-            latest.link(),
-            latest.released()
+            "| {} | **{}** | `{}` {} | {:.1}% | {} | {} | {}<br><sub>{}</sub> |\n",
+            medal,
+            provider.name,
+            bar(provider.models, max_models),
+            provider.models,
+            provider.models as f64 * 100.0 / unique.len() as f64,
+            provider.free,
+            provider.open_weight,
+            provider.latest.link(),
+            provider.latest.released()
         ));
     }
+
+    content.push_str(
+        "\n<sub>👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days</sub>\n",
+    );
 
     content
 }
