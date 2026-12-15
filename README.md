@@ -57,9 +57,26 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 <img src="https://img.shields.io/badge/New_this_week-4-f97316?style=for-the-badge" alt="New this week: 4">
 <img src="https://img.shields.io/badge/Updated-2026--12--15-64748b?style=for-the-badge" alt="Updated: 2026-12-15">
 
-<sub>Live data from [OpenRouter](https://openrouter.ai/models) · refreshed daily · last run 2026-12-15 03:56 UTC</sub>
+<sub>Live data from [OpenRouter](https://openrouter.ai/models) · refreshed daily · last run 2026-12-15 04:09 UTC</sub>
 
 </div>
+
+### 🏆 Most Used Models This Week
+
+| # | Model | Provider | Capabilities | Tokens / week | Trend | Price / 1M tokens |
+|:-:|-------|:--------:|:------------:|:-------------:|:-----:|:-----------------:|
+| 🥇 | **[DeepSeek V4.1 Flash 1017](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017)**<br><sub>DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the…</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | **86.1T**<br>`████████████` | 📈 +11% | **$0.036** in<br>**$0.50** out |
+| 🥈 | **[Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free)** 🔥<br><sub>Muse Ember 1.1 is a lightweight execution model from Meta and the successor to Muse Ember</sub> | **Meta** | 👁️ 🎧 🎬 🧠 🛠️ | **18.2T**<br>`███░░░░░░░░░` | 🆕 new | **Free** |
+| 🥉 | **[GLM 5.3 Flash](https://openrouter.ai/z-ai/glm-5.3-flash)**<br><sub>GLM-5.3-Flash is a native multimodal model from Z.ai</sub> | **Z.ai** | 👁️ 🎬 🧠 🛠️ 🔓 | **14.3T**<br>`██░░░░░░░░░░` | 📈 +13% | **$0.042** in<br>**$0.184** out |
+| 4 | **[DeepSeek V4.1 Flash](https://openrouter.ai/deepseek/deepseek-v4.1-flash)**<br><sub>DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's C…</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | **12.4T**<br>`██░░░░░░░░░░` | 📉 -4% | **$0.05** in<br>**$0.48** out |
+| 5 | **[Claude Opus 5.5](https://openrouter.ai/anthropic/claude-opus-5.5)**<br><sub>Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work,…</sub> | **Anthropic** | 👁️ 🧠 🛠️ | **11.2T**<br>`██░░░░░░░░░░` | 📈 +14% | **$4.00** in<br>**$20.00** out |
+| 6 | **[GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna)**<br><sub>GPT-6 Luna is the fast, cost-efficient model in OpenAI's GPT-6 series, positioned below GPT-6 Sol</sub> | **OpenAI** | 👁️ 🧠 🛠️ | **8.6T**<br>`█░░░░░░░░░░░` | 📈 +16% | **$0.10** in<br>**$0.50** out |
+| 7 | **[Kimi K3.1 Pro](https://openrouter.ai/moonshotai/kimi-k3.1-pro)**<br><sub>Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal reasoning model and a post-trained successor to…</sub> | **MoonshotAI** | 👁️ 🎬 🧠 🛠️ 🔓 | **8.3T**<br>`█░░░░░░░░░░░` | 📈 +67% | **$0.21** in<br>**$8.10** out |
+| 8 | **[Hy4 flash](https://openrouter.ai/tencent/hy4-flash)**<br><sub>Hy4 flash is a cost-efficient variant of Hy4 from Tencent, served with roughly a quarter of the flagship's par…</sub> | **Tencent** | 👁️ 🧠 🛠️ 🔓 | **7.1T**<br>`█░░░░░░░░░░░` | 📉 -17% | **$0.07** in<br>**$0.281** out |
+| 9 | **[MiniMax M3.1 Flash](https://openrouter.ai/minimax/minimax-m3.1-flash)**<br><sub>MiniMax-M3.1-Flash is a multimodal model from MiniMax</sub> | **MiniMax** | 👁️ 🎬 🧠 🛠️ 🔓 | **4.1T**<br>`█░░░░░░░░░░░` | 📉 -11% | **$0.15** in<br>**$0.60** out |
+| 10 | **[Amazon Ergo](https://openrouter.ai/amazon/ergo-1.0)**<br><sub>Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work</sub> | **Amazon** | 🧠 🛠️ 🔓 | **3.7T**<br>`█░░░░░░░░░░░` | 📈 +46% | **$1.00** in<br>**$3.00** out |
+
+<sub>Ranked by tokens processed through OpenRouter over the trailing 7 days · trend compares with the 7 days before</sub>
 
 ### 🆕 Newly Released Models
 

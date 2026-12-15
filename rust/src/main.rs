@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 
 const MODELS_URL: &str = "https://openrouter.ai/api/v1/models";
+const RANKINGS_URL: &str = "https://openrouter.ai/rankings";
 const MODEL_PREFIX: &str = "https://openrouter.ai/";
 const BADGE_PREFIX: &str = "https://img.shields.io/badge/";
 const README_PATH: &str = "../README.md";
@@ -19,6 +20,7 @@ const BAR_WIDTH: usize = 12;
 #[derive(Debug, Deserialize)]
 struct Model {
     id: String,
+    canonical_slug: Option<String>,
     name: String,
     created: i64,
     description: Option<String>,
@@ -53,6 +55,61 @@ struct TopProvider {
 #[derive(Debug, Deserialize)]
 struct Response {
     data: Vec<Model>,
+}
+
+// One row of the weekly leaderboard embedded in the rankings page
+#[derive(Debug, Deserialize)]
+struct Ranking {
+    model_permaslug: String,
+    variant: Option<String>,
+    #[serde(default)]
+    total_prompt_tokens: f64,
+    #[serde(default)]
+    total_completion_tokens: f64,
+    change: Option<f64>, // week-over-week, 0.82 = +82%; missing for models with no prior week
+}
+
+impl Ranking {
+    fn tokens(&self) -> f64 {
+        self.total_prompt_tokens + self.total_completion_tokens
+    }
+
+    // "free" -> Some("free"); the default "standard" variant has no id suffix
+    fn variant_suffix(&self) -> Option<&str> {
+        self.variant.as_deref().filter(|variant| *variant != "standard")
+    }
+
+    fn find_model<'a>(&self, models: &[&'a Model]) -> Option<&'a Model> {
+        models.iter().copied().find(|model| {
+            model.canonical_slug.as_deref() == Some(self.model_permaslug.as_str())
+                && model.id.split_once(':').map(|(_, variant)| variant) == self.variant_suffix()
+        })
+    }
+
+    // Used when the model is not in the public models API
+    fn fallback_cells(&self) -> (String, String) {
+        let (author, slug) = self
+            .model_permaslug
+            .split_once('/')
+            .unwrap_or(("", &self.model_permaslug));
+        let id = match self.variant_suffix() {
+            Some(variant) => format!("{}:{}", self.model_permaslug, variant),
+            None => self.model_permaslug.clone(),
+        };
+
+        (
+            format!("**[{}]({}{})**", escape_cell(slug), MODEL_PREFIX, id),
+            format!("**{}**", escape_cell(&capitalize(author))),
+        )
+    }
+
+    fn trend_cell(&self) -> String {
+        match self.change {
+            Some(change) if change >= 0.0 => format!("📈 +{:.0}%", change * 100.0),
+            Some(change) => format!("📉 {:.0}%", change * 100.0),
+            None => "🆕 new".to_string(),
+        }
+    }
 }
 
 impl Model {
@@ -254,6 +311,17 @@ fn format_tokens(count: Option<u64>) -> String {
     }
 }
 
+// 86_060_000_000_000 -> "86.1T"
+fn format_volume(tokens: f64) -> String {
+    if tokens >= 1e12 {
+        format!("{:.1}T", tokens / 1e12)
+    } else if tokens >= 1e9 {
+        format!("{:.1}B", tokens / 1e9)
+    } else {
+        format!("{:.1}M", tokens / 1e6)
+    }
+}
+
 // The API returns USD per token as a string; the table shows USD per 1M tokens
 fn format_price(per_token: &Option<String>) -> String {
     let per_million = match per_token.as_deref().and_then(|price| price.parse::<f64>().ok()) {
@@ -296,9 +364,16 @@ fn bar(value: usize, max: usize) -> String {
     format!("{}{}", "█".repeat(filled), "░".repeat(BAR_WIDTH - filled))
 }
 
-async fn fetch_models() -> Result<Vec<Model>, Box<dyn std::error::Error>> {
-    let client = Client::new();
+fn rank_cell(index: usize) -> String {
+    match index {
+        0 => "🥇".to_string(),
+        1 => "🥈".to_string(),
+        2 => "🥉".to_string(),
+        _ => (index + 1).to_string(),
+    }
+}
 
+async fn fetch_models(client: &Client) -> Result<Vec<Model>, Box<dyn std::error::Error>> {
     let response: Response = client
         .get(MODELS_URL)
         .header("User-Agent", "ai-model-trending")
@@ -318,6 +393,54 @@ async fn fetch_models() -> Result<Vec<Model>, Box<dyn std::error::Error>> {
     Ok(models)
 }
 
+// There is no public API for usage rankings, so this reads the leaderboard data
+// that the rankings page ships to the browser inside `self.__next_f.push([1, "..."])` scripts
+async fn fetch_rankings(client: &Client) -> Result<Vec<Ranking>, Box<dyn std::error::Error>> {
+    let html = client
+        .get(RANKINGS_URL)
+        .header("User-Agent", "ai-model-trending")
+        .send()
+        .await?
+        .error_for_status()?
+        .text()
+        .await?;
+
+    let push_call = "self.__next_f.push(";
+    let mut payload = String::new();
+
+    for (position, _) in html.match_indices(push_call) {
+        let arguments = &html[position + push_call.len()..];
+        let mut values = serde_json::Deserializer::from_str(arguments).into_iter::<serde_json::Value>();
+
+        if let Some(Ok(value)) = values.next() {
+            if let Some(text) = value.get(1).and_then(|chunk| chunk.as_str()) {
+                payload.push_str(text);
+            }
+        }
+    }
+
+    let data_key = "\"data\":";
+    let first_row = payload
+        .find("\"model_permaslug\"")
+        .ok_or("no leaderboard data in the rankings page")?;
+    let start = payload[..first_row]
+        .rfind(data_key)
+        .ok_or("leaderboard data has an unexpected shape")?
+        + data_key.len();
+
+    let mut rankings = serde_json::Deserializer::from_str(&payload[start..])
+        .into_iter::<Vec<Ranking>>()
+        .next()
+        .ok_or("leaderboard data is empty")??;
+
+    if rankings.is_empty() {
+        return Err("leaderboard data is empty".into());
+    }
+    rankings.sort_by(|a, b| b.tokens().total_cmp(&a.tokens()));
+
+    Ok(rankings)
+}
+
 struct Provider<'a> {
     name: String,
     models: usize,
@@ -326,7 +449,7 @@ struct Provider<'a> {
     latest: &'a Model,
 }
 
-fn build_section(models: &[Model]) -> String {
+fn build_section(models: &[Model], rankings: &[Ranking]) -> String {
     let now = Utc::now();
     let models: Vec<&Model> = models.iter().filter(|model| !model.is_alias()).collect();
     let plain_ids: HashSet<&str> = models
@@ -389,6 +512,37 @@ fn build_section(models: &[Model]) -> String {
     ));
     content.push_str("</div>\n\n");
 
+    // Most used models; skipped when the rankings page could not be read
+    if let Some(top) = rankings.first() {
+        content.push_str("### 🏆 Most Used Models This Week\n\n");
+        content.push_str("| # | Model | Provider | Capabilities | Tokens / week | Trend | Price / 1M tokens |\n");
+        content.push_str("|:-:|-------|:--------:|:------------:|:-------------:|:-----:|:-----------------:|\n");
+
+        for (index, ranking) in rankings.iter().take(TOP_N).enumerate() {
+            let model = ranking.find_model(&models);
+            let (model_cell, provider_cell) = match model {
+                Some(model) => (model.model_cell(now), model.provider_cell()),
+                None => ranking.fallback_cells(),
+            };
+
+            content.push_str(&format!(
+                "| {} | {} | {} | {} | **{}**<br>`{}` | {} | {} |\n",
+                rank_cell(index),
+                model_cell,
+                provider_cell,
+                model.map(|model| model.capabilities()).unwrap_or_else(|| "-".to_string()),
+                format_volume(ranking.tokens()),
+                bar(ranking.tokens() as usize, top.tokens() as usize),
+                ranking.trend_cell(),
+                model.map(|model| model.price_cell()).unwrap_or_else(|| "-".to_string())
+            ));
+        }
+
+        content.push_str(
+            "\n<sub>Ranked by tokens processed through OpenRouter over the trailing 7 days · trend compares with the 7 days before</sub>\n\n",
+        );
+    }
+
     // Newly released models
     content.push_str("### 🆕 Newly Released Models\n\n");
     content.push_str("| # | Model | Provider | Capabilities | Context | Price / 1M tokens | Released |\n");
@@ -433,16 +587,9 @@ fn build_section(models: &[Model]) -> String {
     content.push_str("|:-:|----------|--------|:-----:|:------:|:------:|--------------|\n");
 
     for (index, provider) in providers.iter().take(TOP_N).enumerate() {
-        let medal = match index {
-            0 => "🥇".to_string(),
-            1 => "🥈".to_string(),
-            2 => "🥉".to_string(),
-            _ => (index + 1).to_string(),
-        };
-
         content.push_str(&format!(
             "| {} | **{}** | `{}` {} | {:.1}% | {} | {} | {}<br><sub>{}</sub> |\n",
-            medal,
+            rank_cell(index),
             provider.name,
             bar(provider.models, max_models),
             provider.models,
@@ -483,9 +630,16 @@ fn update_readme(section: &str) -> Result<(), Box<dyn std::error::Error>> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let models = fetch_models().await?;
+    let client = Client::new();
+    let models = fetch_models(&client).await?;
 
-    update_readme(&build_section(&models))?;
+    // The ranking table is optional: keep the rest of the section fresh if the page changes
+    let rankings = fetch_rankings(&client).await.unwrap_or_else(|error| {
+        println!("::warning::Skipping the usage ranking table: {}", error);
+        Vec::new()
+    });
+
+    update_readme(&build_section(&models, &rankings))?;
 
     println!("README.md updated successfully!");
     Ok(())
