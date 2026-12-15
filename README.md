@@ -56,9 +56,11 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 <img src="https://img.shields.io/badge/New_this_week-4-f97316?style=for-the-badge" alt="New this week: 4">
 <img src="https://img.shields.io/badge/Updated-2026--12--15-64748b?style=for-the-badge" alt="Updated: 2026-12-15">
 
-<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run 2026-12-15 04:20 UTC</sub>
+<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run 2026-12-15 04:27 UTC</sub>
 
 </div>
+
+> **Icons:** 👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days
 
 ### 🏆 Best Models for Development
 
@@ -142,7 +144,5 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 | 8 | **[GLM 5.4](https://openrouter.ai/z-ai/glm-5.4)**<br><sub>GLM-5.4 is Z.ai's first flagship model with native vision capabilities, featuring Z.ai's first Loop Transforme…</sub> | **Z.ai** | 👁️ 🎬 🧠 🛠️ 🔓 | 1.05M | **$1.40** in<br>**$4.40** out | Dec 02, 2026<br><sub>12d ago</sub> |
 | 9 | **[Amazon Ergo](https://openrouter.ai/amazon/ergo-1.0)**<br><sub>Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work</sub> | **Amazon** | 🧠 🛠️ 🔓 | 1.05M | **$1.00** in<br>**$3.00** out | Dec 01, 2026<br><sub>13d ago</sub> |
 | 10 | **[Toolcall (free)](https://openrouter.ai/scaledown/toolcall:free)**<br><sub>Toolcall is a Constrained Decoding Model (CDM) from ScaleDown</sub> | **ScaleDown** | 🛠️ | 1M | **Free** | Dec 01, 2026<br><sub>13d ago</sub> |
-
-<sub>👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days</sub>
 
 <!-- AI-TRENDING:END -->

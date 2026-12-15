@@ -647,6 +647,11 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
     ));
     content.push_str("</div>\n\n");
 
+    // Icon legend, shown before the tables that use it
+    content.push_str(
+        "> **Icons:** 👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days\n\n",
+    );
+
     // Best models for development; skipped when the rankings page could not be read
     if !page.tasks.is_empty() {
         // Share of all software spend = sum over tasks of (share within task x weight of task)
@@ -812,10 +817,6 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
             model.released_cell(now)
         ));
     }
-
-    content.push_str(
-        "\n<sub>👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days</sub>\n",
-    );
 
     content
 }
