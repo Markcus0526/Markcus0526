@@ -46,34 +46,54 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 
 ---
 
-## Rust Trending (2026-12-14 06:12:40)
+<!-- AI-TRENDING:START -->
+## 🤖 AI Model Trending (2026-12-15 03:07:49 UTC)
 
-### Top Trending Rust Repositories
+Tracking **336** models on [OpenRouter](https://openrouter.ai/models).
 
-| Name | Developer | Stars | Description |
-|------|-----------|-------|-------------|
-| [opencode](https://www.github.com/anomalyco/opencode) | anomalyco | 232.9k | The open source coding agent. |
-| [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.5k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
-| [cc-switch](https://www.github.com/farion1231/cc-switch) | farion1231 | 161.0k | A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek Harness and more. Only official website: ccswitch.io |
-| [codex](https://www.github.com/openai/codex) | openai | 138.3k | Lightweight coding agent that runs in your terminal |
-| [rustdesk](https://www.github.com/rustdesk/rustdesk) | rustdesk | 135.2k | An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer. |
-| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 126.2k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
-| [rust](https://www.github.com/rust-lang/rust) | rust-lang | 122.6k | Empowering everyone to build reliable and efficient software. |
-| [tauri](https://www.github.com/tauri-apps/tauri) | tauri-apps | 113.6k | Build smaller, faster, and more secure desktop and mobile applications with a web frontend. |
-| [deno](https://www.github.com/denoland/deno) | denoland | 109.1k | A modern runtime for JavaScript and TypeScript. |
-| [RuView](https://www.github.com/ruvnet/RuView) | ruvnet | 107.3k | π RuView turns commodity WiFi signals into real-time spatial intelligence, vital sign monitoring, and presence detection — all without a single pixel of video. |
+### 🆕 Newly Released Models
 
-### Top Trending Rust Agent Repositories
+| Model | Provider | Released | Context | Input $/1M | Output $/1M |
+|-------|----------|----------|---------|------------|-------------|
+| [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) | DeepSeek | 2026-12-14 | 1.05M | $0.08 | $0.10 |
+| [GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra) | OpenAI | 2026-12-11 | 1.05M | $8.00 | $40.00 |
+| [Nano Banana 3](https://openrouter.ai/google/gemini-nano-banana-3) | Google | 2026-12-08 | 131K | $1.50 | $7.50 |
+| [Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free) | Meta | 2026-12-08 | 1.05M | Free | Free |
+| [Qwen4 35B A3B](https://openrouter.ai/qwen/qwen4-35b-a3b) | Qwen | 2026-12-04 | 1.05M | $0.024 | $0.144 |
+| [MiniMax M4](https://openrouter.ai/minimax/minimax-m4) | MiniMax | 2026-12-03 | 1M | $0.80 | $3.10 |
+| [Flint 1.1 (free)](https://openrouter.ai/recursive/flint-v1.1:free) | Recursive | 2026-12-02 | 262K | Free | Free |
+| [GLM 5.4](https://openrouter.ai/z-ai/glm-5.4) | Z.ai | 2026-12-02 | 1.05M | $1.40 | $4.40 |
+| [Amazon Ergo](https://openrouter.ai/amazon/ergo-1.0) | Amazon | 2026-12-01 | 1.05M | $1.00 | $3.00 |
+| [Toolcall (free)](https://openrouter.ai/scaledown/toolcall:free) | ScaleDown | 2026-12-01 | 1M | Free | Free |
 
-| Name | Developer | Stars | Description |
-|------|-----------|-------|-------------|
-| [opencode](https://www.github.com/anomalyco/opencode) | anomalyco | 232.9k | The open source coding agent. |
-| [claw-code](https://www.github.com/ultraworkers/claw-code) | ultraworkers | 194.5k | An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — developed and maintained with no human intervention. |
-| [codex](https://www.github.com/openai/codex) | openai | 138.3k | Lightweight coding agent that runs in your terminal |
-| [impeccable](https://www.github.com/pbakaus/impeccable) | pbakaus | 126.2k | The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships. |
-| [rtk](https://www.github.com/rtk-ai/rtk) | rtk-ai | 89.8k | CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies |
-| [openinterpreter](https://www.github.com/openinterpreter/openinterpreter) | openinterpreter | 69.1k | A coding agent for open models like Kimi K3.1 and GLM 5.3 |
-| [warp](https://www.github.com/warpdotdev/warp) | warpdotdev | 66.3k | Warp is an agentic development environment, born out of the terminal. |
-| [meilisearch](https://www.github.com/meilisearch/meilisearch) | meilisearch | 60.2k | A lightning-fast search engine API bringing AI-powered hybrid search to your sites and applications. |
-| [goose](https://www.github.com/aaif-goose/goose) | aaif-goose | 57.6k | an open source, extensible AI agent that goes beyond code suggestions - install, execute, edit, and test with any LLM |
-| [agent-browser](https://www.github.com/vercel-labs/agent-browser) | vercel-labs | 56.2k | Browser automation CLI for AI agents |
+### 🆓 Latest Free Models
+
+| Model | Provider | Released | Context | Input |
+|-------|----------|----------|---------|-------|
+| [Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free) | Meta | 2026-12-08 | 1.05M | text, image, video, file, audio |
+| [Flint 1.1 (free)](https://openrouter.ai/recursive/flint-v1.1:free) | Recursive | 2026-12-02 | 262K | text |
+| [Toolcall (free)](https://openrouter.ai/scaledown/toolcall:free) | ScaleDown | 2026-12-01 | 1M | text |
+| [LFM3-1.7B (free)](https://openrouter.ai/liquid/lfm-3-1.7b:free) | LiquidAI | 2026-11-06 | 262K | text |
+| [Nemotron 3.5 Super VL (free)](https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free) | NVIDIA | 2026-10-15 | 1M | text, image, video |
+| [GLM 5.3 (free)](https://openrouter.ai/z-ai/glm-5.3:free) | Z.ai | 2026-08-18 | 1.05M | text |
+| [Nemotron 3.5 Lightning (free)](https://openrouter.ai/nvidia/nemotron-3.5-lightning:free) | NVIDIA | 2026-08-11 | 1M | text |
+| [Nemotron 3 Ultra (free)](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free) | NVIDIA | 2026-06-04 | 1M | text |
+| [Nemotron 3 Nano Omni (free)](https://openrouter.ai/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free) | NVIDIA | 2026-04-28 | 256K | text, audio, image, video |
+| [Gemma 4 26B A4B (free)](https://openrouter.ai/google/gemma-4-26b-a4b-it:free) | Google | 2026-04-03 | 262K | image, text, video |
+
+### 🏢 Most Active Providers
+
+| Provider | Models | Latest Model | Released |
+|----------|--------|--------------|----------|
+| OpenAI | 56 | [GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra) | 2026-12-11 |
+| Qwen | 40 | [Qwen4 35B A3B](https://openrouter.ai/qwen/qwen4-35b-a3b) | 2026-12-04 |
+| Google | 34 | [Nano Banana 3](https://openrouter.ai/google/gemini-nano-banana-3) | 2026-12-08 |
+| Anthropic | 19 | [Claude Fable 5.2](https://openrouter.ai/anthropic/claude-fable-5.2) | 2026-11-09 |
+| Z.ai | 18 | [GLM 5.4](https://openrouter.ai/z-ai/glm-5.4) | 2026-12-02 |
+| Meta | 17 | [Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free) | 2026-12-08 |
+| DeepSeek | 15 | [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) | 2026-12-14 |
+| Mistral | 14 | [Pixtral Large 2502](https://openrouter.ai/mistralai/pixtral-large-2502) | 2026-11-20 |
+| NVIDIA | 7 | [Nemotron 3.5 Super VL](https://openrouter.ai/nvidia/nemotron-3.5-super-vl) | 2026-10-15 |
+| inclusionAI | 6 | [LingSante 3.1 Air VL](https://openrouter.ai/inclusionai/lingsante-3.1-air-vl) | 2026-11-26 |
+
+<!-- AI-TRENDING:END -->

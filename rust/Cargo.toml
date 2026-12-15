@@ -1,6 +1,6 @@
 # Cargo.toml
 [package]
-name = "rust_trending_repos"
+name = "ai_model_trending"
 version = "0.1.0"
 edition = "2021"
 

@@ -1,9 +1,9 @@
-# .github/workflows/update_readme.yml
-name: Update Rust trending
+# .github/workflows/update_ai_models.yml
+name: Update AI model trending
 
 on:
   schedule:
-    - cron: "0 0,8,16 * * *" # Runs at 00:00, 08:00, and 16:00 UTC
+    - cron: "0 0 * * *" # Runs daily at 00:00 UTC
   workflow_dispatch: # Manual trigger
 
 jobs:
@@ -12,11 +12,8 @@ jobs:
     permissions: # Add this block
       contents: write # This allows the push to succeed
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          override: true
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Run Rust program
         run: cargo run
         working-directory: rust
@@ -26,13 +23,13 @@ jobs:
           git config --local user.name "Markcus"
           git add README.md
           # Only commit if changes exist
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update trending Rust repositories"
+          git diff --staged --quiet || git commit -m "Update trending AI models"
 
           # 1. Fetch the latest from remote
           git fetch origin main
 
           # 2. Rebase and favor the local "Trending" changes if a conflict occurs
-          git rebase -X ours origin/main || git rebase --abort
+          git rebase -X theirs origin/main || git rebase --abort
 
           # 3. Push the clean result
           git push origin main
