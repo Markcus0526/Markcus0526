@@ -121,21 +121,17 @@ impl Model {
         format!("{}<br><sub>{}</sub>", date, age)
     }
 
-    // "**[title](link)** 🔥<br><sub>Provider · first sentence of the description</sub>"
+    // "**[title](link)** 🔥<br><sub>first sentence of the description</sub>"
     fn model_cell(&self, now: DateTime<Utc>) -> String {
-        let (provider, _) = self.provider_and_title();
         let badge = if self.is_new(now) { " 🔥" } else { "" };
         let summary = summarize(self.description.as_deref().unwrap_or_default());
-        let separator = if summary.is_empty() { "" } else { " · " };
 
-        format!(
-            "**{}**{}<br><sub>{}{}{}</sub>",
-            self.link(),
-            badge,
-            provider,
-            separator,
-            summary
-        )
+        format!("**{}**{}<br><sub>{}</sub>", self.link(), badge, summary)
+    }
+
+    fn provider_cell(&self) -> String {
+        let (provider, _) = self.provider_and_title();
+        format!("**{}**", provider)
     }
 
     fn capabilities(&self) -> String {
@@ -395,14 +391,15 @@ fn build_section(models: &[Model]) -> String {
 
     // Newly released models
     content.push_str("### 🆕 Newly Released Models\n\n");
-    content.push_str("| # | Model | Capabilities | Context | Price / 1M tokens | Released |\n");
-    content.push_str("|:-:|-------|:------------:|:-------:|:-----------------:|:--------:|\n");
+    content.push_str("| # | Model | Provider | Capabilities | Context | Price / 1M tokens | Released |\n");
+    content.push_str("|:-:|-------|:--------:|:------------:|:-------:|:-----------------:|:--------:|\n");
 
     for (index, model) in unique.iter().take(TOP_N).enumerate() {
         content.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
             index + 1,
             model.model_cell(now),
+            model.provider_cell(),
             model.capabilities(),
             format_tokens(model.context_length),
             model.price_cell(),
@@ -412,14 +409,15 @@ fn build_section(models: &[Model]) -> String {
 
     // Free models
     content.push_str("\n### 🆓 Latest Free Models\n\n");
-    content.push_str("| # | Model | Capabilities | Context | Max Output | Released |\n");
-    content.push_str("|:-:|-------|:------------:|:-------:|:----------:|:--------:|\n");
+    content.push_str("| # | Model | Provider | Capabilities | Context | Max Output | Released |\n");
+    content.push_str("|:-:|-------|:--------:|:------------:|:-------:|:----------:|:--------:|\n");
 
     for (index, model) in free.iter().take(TOP_N).enumerate() {
         content.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
             index + 1,
             model.model_cell(now),
+            model.provider_cell(),
             model.capabilities(),
             format_tokens(model.context_length),
             model.max_output(),
