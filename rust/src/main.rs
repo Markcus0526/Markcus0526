@@ -19,6 +19,65 @@ const SUMMARY_CHARS: usize = 110;
 const BAR_WIDTH: usize = 12;
 const SOFTWARE_CATEGORY: &str = "software";
 
+// Hand-maintained: usage restrictions that OpenRouter's data does not expose.
+// Keep every entry sourced, and update POLICY_REVIEWED when the list is rechecked.
+const POLICY_REVIEWED: &str = "2026-12-15";
+
+struct PolicyNote {
+    id_prefix: &'static str, // models whose id starts with this get the ⚠️ icon
+    provider: &'static str,
+    models: &'static str,
+    limit: &'static str,
+    status: &'static str, // "Confirmed" by the provider itself, or "Reported" by the press
+    sources: &'static [&'static str],
+}
+
+const POLICY_NOTES: &[PolicyNote] = &[
+    PolicyNote {
+        id_prefix: "anthropic/",
+        provider: "Anthropic",
+        models: "Claude",
+        limit: "Usage policy bars developing attacks on widely used cryptography (AES, RSA, ECC) since Dec 8, 2026; enforced on Opus 5.5, Fable 5.2 and Mythos 5.2. Claude Code on Opus 5.5 is steered away from cloning or reverse engineering specific games; users report wider reverse-engineering refusals, which Anthropic has not confirmed.",
+        status: "Confirmed",
+        sources: &[
+            "https://techcrunch.com/2026/12/08/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-widely-used-encryption/",
+            "https://www.tomshardware.com/tech-industry/artificial-intelligence/anthropics-ai-model-is-now-blocking-attempts-at-video-game-recreation-and-cloning-users-also-claim-non-malicious-generic-reverse-engineering-tasks-are-blocked",
+        ],
+    },
+    PolicyNote {
+        id_prefix: "openai/",
+        provider: "OpenAI",
+        models: "GPT",
+        limit: "Committed on Dec 5, 2026, in a joint statement with Anthropic, to stronger safeguards that stop its models from helping develop new attacks on widely used cryptography, for all customers.",
+        status: "Confirmed",
+        sources: &["https://openai.com/index/joint-statement-recent-advances-cryptography/"],
+    },
+    PolicyNote {
+        id_prefix: "google/gemini-4",
+        provider: "Google",
+        models: "Gemini 4",
+        limit: "Full cyber capabilities are limited to vetted defenders through the Fairwind program; the public models run with cyber guardrails. Outlets differ on which Gemini 4 models this covers.",
+        status: "Reported",
+        sources: &["https://www.forbes.com/sites/janakirammsv/2026/10/30/google-limits-gemini-4-carbon-to-vetted-cyber-defenders/"],
+    },
+    PolicyNote {
+        id_prefix: "tencent/hy4",
+        provider: "Tencent",
+        models: "Hy4",
+        limit: "Tencent says it filtered offensive cybersecurity content out of the training data, which limits offensive cyber capability.",
+        status: "Reported",
+        sources: &["https://www.analyticsinsight.net/news/tencent-launches-hy4-ai-model-with-restricted-cybersecurity-training-data"],
+    },
+    PolicyNote {
+        id_prefix: "meta/muse",
+        provider: "Meta",
+        models: "Muse",
+        limit: "Trained to refuse requests that assist harmful acts, while supporting defensive security work such as finding flaws in code.",
+        status: "Reported",
+        sources: &["https://www.helpnetsecurity.com/2026/10/13/meta-muse-wonder-full-models/"],
+    },
+];
+
 #[derive(Debug, Deserialize)]
 struct Model {
     id: String,
@@ -52,6 +111,7 @@ struct Pricing {
 #[derive(Debug, Deserialize)]
 struct TopProvider {
     max_completion_tokens: Option<u64>,
+    is_moderated: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -174,6 +234,18 @@ impl Model {
         self.id.ends_with(":free")
     }
 
+    // The provider requires prompts to be screened against its usage policy
+    fn is_moderated(&self) -> bool {
+        self.top_provider
+            .as_ref()
+            .is_some_and(|provider| provider.is_moderated == Some(true))
+    }
+
+    // The model is covered by an entry in POLICY_NOTES
+    fn has_policy_note(&self) -> bool {
+        POLICY_NOTES.iter().any(|note| self.id.starts_with(note.id_prefix))
+    }
+
     fn supports(&self, parameter: &str) -> bool {
         self.supported_parameters.iter().any(|p| p == parameter)
     }
@@ -247,6 +319,8 @@ impl Model {
             (self.supports("reasoning"), "🧠"),
             (self.supports("tools"), "🛠️"),
             (self.is_open_weight == Some(true), "🔓"),
+            (self.is_moderated(), "🚧"),
+            (self.has_policy_note(), "⚠️"),
         ]
         .iter()
         .filter(|(enabled, _)| *enabled)
@@ -649,8 +723,9 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
 
     // Icon legend, shown before the tables that use it
     content.push_str(
-        "> **Icons:** 👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🔥 released in the last 7 days\n\n",
+        "> **Icons:** 👁️ vision · 🎧 audio · 🎬 video · 🎨 image output · 🧠 reasoning · 🛠️ tool calling · 🔓 open weights · 🚧 moderated · ⚠️ usage limits, see Known Usage Restrictions below · 🔥 released in the last 7 days\n>\n> 🚧 **Moderated** means the provider screens prompts against its usage policy and may refuse requests it classifies as harmful or illegal, which can also block legitimate security or reverse-engineering work.\n",
     );
+    content.push('\n');
 
     // Best models for development; skipped when the rankings page could not be read
     if !page.tasks.is_empty() {
@@ -817,6 +892,34 @@ fn build_section(models: &[Model], page: &RankingsPage) -> String {
             model.released_cell(now)
         ));
     }
+
+    // Hand-maintained usage restrictions for the models marked ⚠️
+    content.push_str("\n### ⚠️ Known Usage Restrictions\n\n");
+    content.push_str("| Provider | Models | Restriction | Status | Source |\n");
+    content.push_str("|----------|--------|-------------|:------:|:------:|\n");
+
+    for note in POLICY_NOTES {
+        let sources: Vec<String> = note
+            .sources
+            .iter()
+            .enumerate()
+            .map(|(index, url)| format!("[{}]({})", index + 1, url))
+            .collect();
+
+        content.push_str(&format!(
+            "| **{}** | {} | {} | {} | {} |\n",
+            note.provider,
+            note.models,
+            note.limit,
+            note.status,
+            sources.join(" ")
+        ));
+    }
+
+    content.push_str(&format!(
+        "\n<sub>Every hosted provider has an acceptable-use policy that bans clearly illegal use; this table lists specific limits that affect development and security work · Confirmed = stated by the provider, Reported = press coverage only · maintained by hand, last reviewed {}</sub>\n",
+        POLICY_REVIEWED
+    ));
 
     content
 }
