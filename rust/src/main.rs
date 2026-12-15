@@ -1,6 +1,7 @@
 // src/main.rs
 use chrono::{DateTime, Utc};
 use reqwest::Client;
+use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -16,6 +17,7 @@ const TOP_N: usize = 10;
 const NEW_DAYS: i64 = 7;
 const SUMMARY_CHARS: usize = 110;
 const BAR_WIDTH: usize = 12;
+const SOFTWARE_CATEGORY: &str = "software";
 
 #[derive(Debug, Deserialize)]
 struct Model {
@@ -69,38 +71,74 @@ struct Ranking {
     change: Option<f64>, // week-over-week, 0.82 = +82%; missing for models with no prior week
 }
 
+// Which models are used for a kind of work, e.g. "software.debugging"
+#[derive(Debug, Deserialize)]
+struct Task {
+    tag: String,
+    #[serde(rename = "macroCategory")]
+    macro_category: String,
+    #[serde(rename = "spendShareOfTotal", default)]
+    share_of_total: f64,
+    #[serde(default)]
+    models: Vec<TaskModel>,
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskModel {
+    model: String, // permaslug, optionally with a ":variant" suffix
+    share: f64,
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskGroup {
+    #[serde(default)]
+    tasks: Vec<Task>,
+}
+
+#[derive(Debug, Deserialize)]
+struct TaskSpend {
+    spend: TaskGroup,          // tasks with models ranked by money spent
+    tokens: Option<TaskGroup>, // same tasks with models ranked by tokens processed
+}
+
+#[derive(Debug, Deserialize)]
+struct Benchmarks {
+    #[serde(rename = "aaData")]
+    aa_data: Option<AaData>,
+}
+
+#[derive(Debug, Deserialize)]
+struct AaData {
+    #[serde(rename = "intelligenceIndex", default)]
+    intelligence_index: Vec<Score>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Score {
+    permaslug: Option<String>,
+    score: Option<f64>,
+}
+
+// Everything read from the rankings page; any part may be empty if the page changes
+#[derive(Default)]
+struct RankingsPage {
+    leaderboard: Vec<Ranking>,
+    tasks: Vec<Task>,
+    volume_tasks: Vec<Task>,
+    scores: HashMap<String, f64>, // permaslug -> Artificial Analysis Intelligence Index
+}
+
 impl Ranking {
     fn tokens(&self) -> f64 {
         self.total_prompt_tokens + self.total_completion_tokens
     }
 
-    // "free" -> Some("free"); the default "standard" variant has no id suffix
-    fn variant_suffix(&self) -> Option<&str> {
-        self.variant.as_deref().filter(|variant| *variant != "standard")
-    }
-
-    fn find_model<'a>(&self, models: &[&'a Model]) -> Option<&'a Model> {
-        models.iter().copied().find(|model| {
-            model.canonical_slug.as_deref() == Some(self.model_permaslug.as_str())
-                && model.id.split_once(':').map(|(_, variant)| variant) == self.variant_suffix()
-        })
-    }
-
-    // Used when the model is not in the public models API
-    fn fallback_cells(&self) -> (String, String) {
-        let (author, slug) = self
-            .model_permaslug
-            .split_once('/')
-            .unwrap_or(("", &self.model_permaslug));
-        let id = match self.variant_suffix() {
-            Some(variant) => format!("{}:{}", self.model_permaslug, variant),
-            None => self.model_permaslug.clone(),
-        };
-
-        (
-            format!("**[{}]({}{})**", escape_cell(slug), MODEL_PREFIX, id),
-            format!("**{}**", escape_cell(&capitalize(author))),
-        )
+    // "meta/muse-ember-1.1-20261208:free"; the default "standard" variant has no suffix
+    fn slug(&self) -> String {
+        match self.variant.as_deref() {
+            Some(variant) if variant != "standard" => format!("{}:{}", self.model_permaslug, variant),
+            _ => self.model_permaslug.clone(),
+        }
     }
 
     fn trend_cell(&self) -> String {
@@ -136,6 +174,10 @@ impl Model {
         self.id.ends_with(":free")
     }
 
+    fn supports(&self, parameter: &str) -> bool {
+        self.supported_parameters.iter().any(|p| p == parameter)
+    }
+
     // "DeepSeek: DeepSeek V4.1 Flash" -> ("DeepSeek", "DeepSeek V4.1 Flash")
     fn provider_and_title(&self) -> (String, String) {
         match self.name.split_once(": ") {
@@ -157,13 +199,7 @@ impl Model {
         self.days_old(now) < NEW_DAYS
     }
 
-    fn released(&self) -> String {
-        DateTime::from_timestamp(self.created, 0)
-            .map(|date| date.format("%Y-%m-%d").to_string())
-            .unwrap_or_default()
-    }
-
-    // "Dec 14<br><sub>1d ago</sub>"
+    // "Dec 14, 2026<br><sub>1d ago</sub>"
     fn released_cell(&self, now: DateTime<Utc>) -> String {
         let date = DateTime::from_timestamp(self.created, 0)
             .map(|date| date.format("%b %d, %Y").to_string())
@@ -202,15 +238,14 @@ impl Model {
                 .as_ref()
                 .is_some_and(|architecture| architecture.output_modalities.iter().any(|m| m == kind))
         };
-        let supports = |parameter: &str| self.supported_parameters.iter().any(|p| p == parameter);
 
         let icons: Vec<&str> = [
             (input("image"), "👁️"),
             (input("audio"), "🎧"),
             (input("video"), "🎬"),
             (output("image"), "🎨"),
-            (supports("reasoning"), "🧠"),
-            (supports("tools"), "🛠️"),
+            (self.supports("reasoning"), "🧠"),
+            (self.supports("tools"), "🛠️"),
             (self.is_open_weight == Some(true), "🔓"),
         ]
         .iter()
@@ -341,6 +376,13 @@ fn format_price(per_token: &Option<String>) -> String {
     }
 }
 
+fn format_score(score: Option<f64>) -> String {
+    match score {
+        Some(score) => format!("**{:.0}**", score),
+        None => "-".to_string(),
+    }
+}
+
 // shields.io static badge; "-" and "_" are escaped by doubling, spaces become "_"
 fn badge(label: &str, value: &str, color: &str) -> String {
     let encode = |text: &str| text.replace('-', "--").replace('_', "__").replace(' ', "_");
@@ -357,8 +399,8 @@ fn badge(label: &str, value: &str, color: &str) -> String {
 }
 
 // "████████░░░░" scaled against the largest value
-fn bar(value: usize, max: usize) -> String {
-    let filled = ((value * BAR_WIDTH) as f64 / max.max(1) as f64).round() as usize;
+fn bar(value: f64, max: f64) -> String {
+    let filled = if max > 0.0 { (value * BAR_WIDTH as f64 / max).round() as usize } else { 0 };
     let filled = filled.clamp(1, BAR_WIDTH);
 
     format!("{}{}", "█".repeat(filled), "░".repeat(BAR_WIDTH - filled))
@@ -370,6 +412,69 @@ fn rank_cell(index: usize) -> String {
         1 => "🥈".to_string(),
         2 => "🥉".to_string(),
         _ => (index + 1).to_string(),
+    }
+}
+
+// "software.code_review" -> "👀 Code Review"
+fn task_label(tag: &str) -> String {
+    let name = tag.split_once('.').map(|(_, name)| name).unwrap_or(tag);
+
+    match name {
+        "implementation" => "⌨️ Development".to_string(),
+        "debugging" => "🐞 Debugging".to_string(),
+        "code_explanation_documentation" => "🔍 Code Analysis & Docs".to_string(),
+        "security_assessment" => "🛡️ Security Assessment".to_string(),
+        "code_review" => "👀 Code Review".to_string(),
+        "testing_verification" => "🧪 Testing".to_string(),
+        "refactoring_optimization" => "♻️ Refactoring".to_string(),
+        "architecture_requirements_planning" => "🏗️ Architecture & Planning".to_string(),
+        "infrastructure_devops" => "⚙️ DevOps".to_string(),
+        "database_sql" => "🗄️ Database & SQL".to_string(),
+        other => other.split('_').map(capitalize).collect::<Vec<_>>().join(" "),
+    }
+}
+
+// Match a rankings-page slug ("author/model-20261208" or "author/model-20261208:free") to a model
+fn find_model<'a>(models: &[&'a Model], slug: &str) -> Option<&'a Model> {
+    let (permaslug, variant) = match slug.split_once(':') {
+        Some((permaslug, variant)) => (permaslug, Some(variant)),
+        None => (slug, None),
+    };
+
+    models.iter().copied().find(|model| {
+        model.canonical_slug.as_deref() == Some(permaslug)
+            && model.id.split_once(':').map(|(_, variant)| variant) == variant
+    })
+}
+
+// Link and provider for a slug that is not in the public models API
+fn fallback_link(slug: &str) -> String {
+    let name = slug.split_once('/').map(|(_, name)| name).unwrap_or(slug);
+    let name = name.split(':').next().unwrap_or(name);
+
+    format!("[{}]({}{})", escape_cell(name), MODEL_PREFIX, slug)
+}
+
+fn fallback_provider(slug: &str) -> String {
+    format!("**{}**", escape_cell(&capitalize(slug.split('/').next().unwrap_or(slug))))
+}
+
+fn short_link(models: &[&Model], slug: &str) -> String {
+    match find_model(models, slug) {
+        Some(model) => model.link(),
+        None => fallback_link(slug),
+    }
+}
+
+// Model, provider and capabilities cells for a row that starts from a rankings-page slug
+fn identity_cells(model: Option<&Model>, slug: &str, now: DateTime<Utc>) -> (String, String, String) {
+    match model {
+        Some(model) => (model.model_cell(now), model.provider_cell(), model.capabilities()),
+        None => (
+            format!("**{}**", fallback_link(slug)),
+            fallback_provider(slug),
+            "-".to_string(),
+        ),
     }
 }
 
@@ -393,9 +498,9 @@ async fn fetch_models(client: &Client) -> Result<Vec<Model>, Box<dyn std::error:
     Ok(models)
 }
 
-// There is no public API for usage rankings, so this reads the leaderboard data
-// that the rankings page ships to the browser inside `self.__next_f.push([1, "..."])` scripts
-async fn fetch_rankings(client: &Client) -> Result<Vec<Ranking>, Box<dyn std::error::Error>> {
+// There is no public API for usage rankings, so this reads the data that the rankings
+// page ships to the browser inside `self.__next_f.push([1, "..."])` scripts
+async fn fetch_rankings_payload(client: &Client) -> Result<String, Box<dyn std::error::Error>> {
     let html = client
         .get(RANKINGS_URL)
         .header("User-Agent", "ai-model-trending")
@@ -419,37 +524,86 @@ async fn fetch_rankings(client: &Client) -> Result<Vec<Ranking>, Box<dyn std::er
         }
     }
 
-    let data_key = "\"data\":";
-    let first_row = payload
-        .find("\"model_permaslug\"")
-        .ok_or("no leaderboard data in the rankings page")?;
-    let start = payload[..first_row]
+    Ok(payload)
+}
+
+// The payload holds several datasets shaped like `"state":{"data":<json>, ...},"queryKey":["rankings","<name>"`
+fn query_data<T: DeserializeOwned>(payload: &str, name: &str) -> Result<T, Box<dyn std::error::Error>> {
+    let query_key = format!("\"queryKey\":[\"rankings\",\"{}\"", name);
+    let data_key = "\"state\":{\"data\":";
+
+    let end = payload
+        .find(&query_key)
+        .ok_or_else(|| format!("no \"{}\" data in the rankings page", name))?;
+    let start = payload[..end]
         .rfind(data_key)
-        .ok_or("leaderboard data has an unexpected shape")?
+        .ok_or_else(|| format!("\"{}\" data has an unexpected shape", name))?
         + data_key.len();
 
-    let mut rankings = serde_json::Deserializer::from_str(&payload[start..])
-        .into_iter::<Vec<Ranking>>()
+    let data = serde_json::Deserializer::from_str(&payload[start..])
+        .into_iter::<T>()
         .next()
-        .ok_or("leaderboard data is empty")??;
+        .ok_or_else(|| format!("\"{}\" data is empty", name))??;
 
-    if rankings.is_empty() {
-        return Err("leaderboard data is empty".into());
+    Ok(data)
+}
+
+fn warn(table: &str, error: Box<dyn std::error::Error>) {
+    println!("::warning::Skipping {}: {}", table, error);
+}
+
+// Every table built from this page is optional: the rest of the section stays fresh if the page changes
+async fn fetch_rankings_page(client: &Client) -> RankingsPage {
+    let payload = match fetch_rankings_payload(client).await {
+        Ok(payload) => payload,
+        Err(error) => {
+            warn("all usage tables", error);
+            return RankingsPage::default();
+        }
+    };
+    let mut page = RankingsPage::default();
+
+    match query_data::<Vec<Ranking>>(&payload, "models") {
+        Ok(mut leaderboard) => {
+            leaderboard.sort_by(|a, b| b.tokens().total_cmp(&a.tokens()));
+            page.leaderboard = leaderboard;
+        }
+        Err(error) => warn("the weekly usage table", error),
     }
-    rankings.sort_by(|a, b| b.tokens().total_cmp(&a.tokens()));
 
-    Ok(rankings)
+    match query_data::<TaskSpend>(&payload, "taskSpend") {
+        Ok(task_spend) => {
+            let software = |group: TaskGroup| -> Vec<Task> {
+                group
+                    .tasks
+                    .into_iter()
+                    .filter(|task| task.macro_category == SOFTWARE_CATEGORY && !task.models.is_empty())
+                    .collect()
+            };
+
+            page.tasks = software(task_spend.spend);
+            page.volume_tasks = task_spend.tokens.map(software).unwrap_or_default();
+        }
+        Err(error) => warn("the development task tables", error),
+    }
+
+    match query_data::<Benchmarks>(&payload, "benchmarks") {
+        Ok(benchmarks) => {
+            page.scores = benchmarks
+                .aa_data
+                .map(|data| data.intelligence_index)
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|entry| Some((entry.permaslug?, entry.score?)))
+                .collect();
+        }
+        Err(error) => warn("intelligence scores", error),
+    }
+
+    page
 }
 
-struct Provider<'a> {
-    name: String,
-    models: usize,
-    free: usize,
-    open_weight: usize,
-    latest: &'a Model,
-}
-
-fn build_section(models: &[Model], rankings: &[Ranking]) -> String {
+fn build_section(models: &[Model], page: &RankingsPage) -> String {
     let now = Utc::now();
     let models: Vec<&Model> = models.iter().filter(|model| !model.is_alias()).collect();
     let plain_ids: HashSet<&str> = models
@@ -466,80 +620,178 @@ fn build_section(models: &[Model], rankings: &[Ranking]) -> String {
         .collect();
     let free: Vec<&Model> = models.iter().filter(|model| model.is_free()).copied().collect();
 
-    // Grouped by display name so "meta" and "meta-llama" count as one provider;
-    // models are newest first, so the first one seen is the latest
-    let mut providers: Vec<Provider> = Vec::new();
-    let mut provider_index: HashMap<String, usize> = HashMap::new();
-
-    for model in unique.iter().filter(|model| model.author() != "openrouter") {
-        let (name, _) = model.provider_and_title();
-        let index = *provider_index.entry(name.clone()).or_insert_with(|| {
-            providers.push(Provider { name, models: 0, free: 0, open_weight: 0, latest: model });
-            providers.len() - 1
-        });
-
-        providers[index].models += 1;
-        if model.is_open_weight == Some(true) {
-            providers[index].open_weight += 1;
-        }
-    }
-    for model in &free {
-        let (name, _) = model.provider_and_title();
-        if let Some(&index) = provider_index.get(&name) {
-            providers[index].free += 1;
-        }
-    }
-    providers.sort_by(|a, b| b.models.cmp(&a.models));
-
+    let score_of = |model: &Model| -> Option<f64> {
+        model
+            .canonical_slug
+            .as_ref()
+            .and_then(|slug| page.scores.get(slug))
+            .copied()
+    };
     let new_count = unique.iter().filter(|model| model.is_new(now)).count();
 
     let mut content = String::new();
-    content.push_str("## 🤖 AI Model Trending\n\n");
+    content.push_str("## 🤖 AI Models for Developers\n\n");
 
     // Summary badges
     content.push_str("<div align=\"center\">\n\n");
     content.push_str(&format!(
-        "{}\n{}\n{}\n{}\n{}\n\n",
-        badge("Models", &unique.len().to_string(), "6366f1"),
-        badge("Providers", &providers.len().to_string(), "0ea5e9"),
+        "{}\n{}\n{}\n{}\n\n",
+        badge("Models tracked", &unique.len().to_string(), "6366f1"),
         badge("Free", &free.len().to_string(), "22c55e"),
         badge("New this week", &new_count.to_string(), "f97316"),
         badge("Updated", &now.format("%Y-%m-%d").to_string(), "64748b")
     ));
     content.push_str(&format!(
-        "<sub>Live data from [OpenRouter](https://openrouter.ai/models) · refreshed daily · last run {} UTC</sub>\n\n",
+        "<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run {} UTC</sub>\n\n",
         now.format("%Y-%m-%d %H:%M")
     ));
     content.push_str("</div>\n\n");
 
+    // Best models for development; skipped when the rankings page could not be read
+    if !page.tasks.is_empty() {
+        // Share of all software spend = sum over tasks of (share within task x weight of task)
+        let total_weight: f64 = page.tasks.iter().map(|task| task.share_of_total).sum();
+        let mut dev_share: HashMap<&str, f64> = HashMap::new();
+
+        for task in &page.tasks {
+            for entry in &task.models {
+                *dev_share.entry(entry.model.as_str()).or_default() +=
+                    entry.share * task.share_of_total / total_weight.max(f64::MIN_POSITIVE);
+            }
+        }
+
+        let mut dev_ranking: Vec<(&str, f64)> = dev_share.into_iter().collect();
+        dev_ranking.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(b.0)));
+        let top_share = dev_ranking.first().map(|(_, share)| *share).unwrap_or(0.0);
+
+        content.push_str("### 🏆 Best Models for Development\n\n");
+        content.push_str("| # | Model | Provider | Capabilities | Dev Share | Intelligence | Context | Price / 1M tokens |\n");
+        content.push_str("|:-:|-------|:--------:|:------------:|:---------:|:------------:|:-------:|:-----------------:|\n");
+
+        for (index, (slug, share)) in dev_ranking.iter().take(TOP_N).enumerate() {
+            let model = find_model(&models, slug);
+            let (model_cell, provider_cell, capabilities) = identity_cells(model, slug, now);
+
+            content.push_str(&format!(
+                "| {} | {} | {} | {} | **{:.1}%**<br>`{}` | {} | {} | {} |\n",
+                rank_cell(index),
+                model_cell,
+                provider_cell,
+                capabilities,
+                share * 100.0,
+                bar(*share, top_share),
+                format_score(model.and_then(score_of)),
+                model.map(|model| format_tokens(model.context_length)).unwrap_or_else(|| "-".to_string()),
+                model.map(|model| model.price_cell()).unwrap_or_else(|| "-".to_string())
+            ));
+        }
+
+        content.push_str(
+            "\n<sub>Dev Share = share of what developers spent on software tasks through OpenRouter over the last 30 days · Intelligence = Artificial Analysis Intelligence Index</sub>\n\n",
+        );
+
+        // Top three models per development task
+        content.push_str("### 🧑‍💻 Top Models by Development Task\n\n");
+        content.push_str("| Task | 🥇 | 🥈 | 🥉 | 💸 Most Volume |\n");
+        content.push_str("|------|:--:|:--:|:--:|:--------------:|\n");
+
+        for task in &page.tasks {
+            let pick = |entry: Option<&TaskModel>| match entry {
+                Some(entry) => format!(
+                    "{}<br><sub>{:.0}%</sub>",
+                    short_link(&models, &entry.model),
+                    entry.share * 100.0
+                ),
+                None => "-".to_string(),
+            };
+            let volume_leader = page
+                .volume_tasks
+                .iter()
+                .find(|volume_task| volume_task.tag == task.tag)
+                .and_then(|volume_task| volume_task.models.first());
+
+            content.push_str(&format!(
+                "| **{}** | {} | {} | {} | {} |\n",
+                task_label(&task.tag),
+                pick(task.models.first()),
+                pick(task.models.get(1)),
+                pick(task.models.get(2)),
+                pick(volume_leader)
+            ));
+        }
+
+        content.push_str(
+            "\n<sub>🥇🥈🥉 ranked by share of spend on that task over the last 30 days · 💸 Most Volume = the model that processed the most tokens for it, usually the budget pick</sub>\n\n",
+        );
+    }
+
+    // Free models that can drive coding tools, most used first, then highest scoring, then newest
+    let weekly_tokens = |model: &Model| -> Option<f64> {
+        page.leaderboard
+            .iter()
+            .find(|ranking| find_model(&models, &ranking.slug()).is_some_and(|found| found.id == model.id))
+            .map(|ranking| ranking.tokens())
+    };
+    let mut free_coding: Vec<(&Model, Option<f64>, Option<f64>)> = free
+        .iter()
+        .filter(|model| model.supports("tools"))
+        .map(|model| (*model, weekly_tokens(model), score_of(model)))
+        .collect();
+    free_coding.sort_by(|a, b| {
+        b.1.unwrap_or(0.0)
+            .total_cmp(&a.1.unwrap_or(0.0))
+            .then(b.2.unwrap_or(0.0).total_cmp(&a.2.unwrap_or(0.0)))
+            .then(b.0.created.cmp(&a.0.created))
+    });
+
+    content.push_str("### 🆓 Best Free Models for Coding\n\n");
+    content.push_str("| # | Model | Provider | Capabilities | Intelligence | Tokens / week | Context | Max Output |\n");
+    content.push_str("|:-:|-------|:--------:|:------------:|:------------:|:-------------:|:-------:|:----------:|\n");
+
+    for (index, (model, tokens, score)) in free_coding.iter().take(TOP_N).enumerate() {
+        content.push_str(&format!(
+            "| {} | {} | {} | {} | {} | {} | {} | {} |\n",
+            rank_cell(index),
+            model.model_cell(now),
+            model.provider_cell(),
+            model.capabilities(),
+            format_score(*score),
+            tokens.map(|tokens| format!("**{}**", format_volume(tokens))).unwrap_or_else(|| "-".to_string()),
+            format_tokens(model.context_length),
+            model.max_output()
+        ));
+    }
+
+    content.push_str(
+        "\n<sub>Free models with tool calling, which coding agents need · ordered by weekly usage (top 20 overall only), then Intelligence score, then release date</sub>\n\n",
+    );
+
     // Most used models; skipped when the rankings page could not be read
-    if let Some(top) = rankings.first() {
-        content.push_str("### 🏆 Most Used Models This Week\n\n");
+    if let Some(top) = page.leaderboard.first() {
+        content.push_str("### 📊 Most Used Models This Week\n\n");
         content.push_str("| # | Model | Provider | Capabilities | Tokens / week | Trend | Price / 1M tokens |\n");
         content.push_str("|:-:|-------|:--------:|:------------:|:-------------:|:-----:|:-----------------:|\n");
 
-        for (index, ranking) in rankings.iter().take(TOP_N).enumerate() {
-            let model = ranking.find_model(&models);
-            let (model_cell, provider_cell) = match model {
-                Some(model) => (model.model_cell(now), model.provider_cell()),
-                None => ranking.fallback_cells(),
-            };
+        for (index, ranking) in page.leaderboard.iter().take(TOP_N).enumerate() {
+            let slug = ranking.slug();
+            let model = find_model(&models, &slug);
+            let (model_cell, provider_cell, capabilities) = identity_cells(model, &slug, now);
 
             content.push_str(&format!(
                 "| {} | {} | {} | {} | **{}**<br>`{}` | {} | {} |\n",
                 rank_cell(index),
                 model_cell,
                 provider_cell,
-                model.map(|model| model.capabilities()).unwrap_or_else(|| "-".to_string()),
+                capabilities,
                 format_volume(ranking.tokens()),
-                bar(ranking.tokens() as usize, top.tokens() as usize),
+                bar(ranking.tokens(), top.tokens()),
                 ranking.trend_cell(),
                 model.map(|model| model.price_cell()).unwrap_or_else(|| "-".to_string())
             ));
         }
 
         content.push_str(
-            "\n<sub>Ranked by tokens processed through OpenRouter over the trailing 7 days · trend compares with the 7 days before</sub>\n\n",
+            "\n<sub>All use cases, ranked by tokens processed through OpenRouter over the trailing 7 days · trend compares with the 7 days before</sub>\n\n",
         );
     }
 
@@ -558,46 +810,6 @@ fn build_section(models: &[Model], rankings: &[Ranking]) -> String {
             format_tokens(model.context_length),
             model.price_cell(),
             model.released_cell(now)
-        ));
-    }
-
-    // Free models
-    content.push_str("\n### 🆓 Latest Free Models\n\n");
-    content.push_str("| # | Model | Provider | Capabilities | Context | Max Output | Released |\n");
-    content.push_str("|:-:|-------|:--------:|:------------:|:-------:|:----------:|:--------:|\n");
-
-    for (index, model) in free.iter().take(TOP_N).enumerate() {
-        content.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} | {} |\n",
-            index + 1,
-            model.model_cell(now),
-            model.provider_cell(),
-            model.capabilities(),
-            format_tokens(model.context_length),
-            model.max_output(),
-            model.released_cell(now)
-        ));
-    }
-
-    // Providers ranked by catalog size
-    let max_models = providers.first().map(|provider| provider.models).unwrap_or(1);
-
-    content.push_str("\n### 🏢 Most Active Providers\n\n");
-    content.push_str("| # | Provider | Models | Share | 🆓 Free | 🔓 Open | Latest Model |\n");
-    content.push_str("|:-:|----------|--------|:-----:|:------:|:------:|--------------|\n");
-
-    for (index, provider) in providers.iter().take(TOP_N).enumerate() {
-        content.push_str(&format!(
-            "| {} | **{}** | `{}` {} | {:.1}% | {} | {} | {}<br><sub>{}</sub> |\n",
-            rank_cell(index),
-            provider.name,
-            bar(provider.models, max_models),
-            provider.models,
-            provider.models as f64 * 100.0 / unique.len() as f64,
-            provider.free,
-            provider.open_weight,
-            provider.latest.link(),
-            provider.latest.released()
         ));
     }
 
@@ -632,14 +844,9 @@ fn update_readme(section: &str) -> Result<(), Box<dyn std::error::Error>> {
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::new();
     let models = fetch_models(&client).await?;
+    let page = fetch_rankings_page(&client).await;
 
-    // The ranking table is optional: keep the rest of the section fresh if the page changes
-    let rankings = fetch_rankings(&client).await.unwrap_or_else(|error| {
-        println!("::warning::Skipping the usage ranking table: {}", error);
-        Vec::new()
-    });
-
-    update_readme(&build_section(&models, &rankings))?;
+    update_readme(&build_section(&models, &page))?;
 
     println!("README.md updated successfully!");
     Ok(())
