@@ -25,11 +25,9 @@ jobs:
           # Only commit if changes exist
           git diff --staged --quiet || git commit -m "Update trending AI models"
 
-          # 1. Fetch the latest from remote
-          git fetch origin main
+          # 1. Rebase onto the latest remote, favoring the local "Trending" changes
+          #    on conflict; autostash keeps stray build changes from blocking it
+          git pull --rebase --autostash -X theirs origin main
 
-          # 2. Rebase and favor the local "Trending" changes if a conflict occurs
-          git rebase -X theirs origin/main || git rebase --abort
-
-          # 3. Push the clean result
+          # 2. Push the clean result
           git push origin main
