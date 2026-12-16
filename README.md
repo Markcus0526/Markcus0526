@@ -56,7 +56,7 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 <img src="https://img.shields.io/badge/New_this_week-6-f97316?style=for-the-badge" alt="New this week: 6">
 <img src="https://img.shields.io/badge/Updated-2026--12--16-64748b?style=for-the-badge" alt="Updated: 2026-12-16">
 
-<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run 2026-12-16 08:34 UTC</sub>
+<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run 2026-12-16 11:24 UTC</sub>
 
 </div>
 
@@ -124,7 +124,7 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 | 🥇 | **[DeepSeek V4.1 Flash 1017](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017)**<br><sub>DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the…</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **84.6T**<br>`████████████` | 📈 +17% | **$0.045** in<br>**$0.25** out |
 | 🥈 | **[muse-ember-1.1-20261208](https://openrouter.ai/meta/muse-ember-1.1-20261208:free)** | **Meta** | - | - | **22.6T**<br>`███░░░░░░░░░` | 📈 +17397% | - |
 | 🥉 | **[GLM 5.3 Flash](https://openrouter.ai/z-ai/glm-5.3-flash)**<br><sub>GLM-5.3-Flash is a native multimodal model from Z.ai</sub> | **Z.ai** | 👁️ 🎬 🧠 🛠️ 🔓 | 🚧 | **13.5T**<br>`██░░░░░░░░░░` | 📈 +0% | **$0.074** in<br>**$0.24** out |
-| 4 | **[DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)** 🔥<br><sub>DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **12.4T**<br>`██░░░░░░░░░░` | 🆕 new | **$0.30** in<br>**$1.20** out |
+| 4 | **[DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)** 🔥<br><sub>DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **12.4T**<br>`██░░░░░░░░░░` | 🆕 new | **$0.15** in<br>**$0.60** out |
 | 5 | **[DeepSeek V4.1 Flash](https://openrouter.ai/deepseek/deepseek-v4.1-flash)**<br><sub>DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's C…</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **12.4T**<br>`██░░░░░░░░░░` | 📉 -3% | **$0.05** in<br>**$0.48** out |
 | 6 | **[Claude Opus 5.5](https://openrouter.ai/anthropic/claude-opus-5.5)**<br><sub>Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work,…</sub> | **Anthropic** | 👁️ 🧠 🛠️ | 🚧 ⚠️ | **10.9T**<br>`██░░░░░░░░░░` | 📈 +7% | **$4.00** in<br>**$20.00** out |
 | 7 | **[GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna)**<br><sub>GPT-6 Luna is the fast, cost-efficient model in OpenAI's GPT-6 series, positioned below GPT-6 Sol</sub> | **OpenAI** | 👁️ 🧠 🛠️ | 🚧 ⚠️ | **8.6T**<br>`█░░░░░░░░░░░` | 📈 +11% | **$0.10** in<br>**$0.50** out |
@@ -142,7 +142,7 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 | 2 | **[Juice 1](https://openrouter.ai/juice/juice-1)** 🔥<br><sub>Juice 1 is a design model from MagicPath</sub> | **MagicPath** | 👁️ | - | 32K | **$4.00** in<br>**$22.00** out | Dec 15, 2026<br><sub>today</sub> |
 | 3 | **[Qwen3.8 Flash Next](https://openrouter.ai/qwen/qwen3.8-flash-next)** 🔥<br><sub>Qwen3.8-Flash-Next is the open-weight multimodal reasoning model from Alibaba's Qwen team that the hosted Qwen…</sub> | **Qwen** | 👁️ 🎬 🧠 🛠️ 🔓 | - | 262K | **$0.15** in<br>**$0.50** out | Dec 15, 2026<br><sub>today</sub> |
 | 4 | **[Toolcall Fast (free)](https://openrouter.ai/scaledown/toolcall-fast:free)** 🔥<br><sub>Toolcall-Fast is the same Constrained Decoding Model (CDM) as ScaleDown Toolcall, with input capped at 100k to…</sub> | **ScaleDown** | 🛠️ | - | 100K | **Free** | Dec 15, 2026<br><sub>today</sub> |
-| 5 | **[DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)** 🔥<br><sub>DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | 1.05M | **$0.30** in<br>**$1.20** out | Dec 14, 2026<br><sub>1d ago</sub> |
+| 5 | **[DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)** 🔥<br><sub>DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | 1.05M | **$0.15** in<br>**$0.60** out | Dec 14, 2026<br><sub>1d ago</sub> |
 | 6 | **[GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra)** 🔥<br><sub>GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work</sub> | **OpenAI** | 👁️ 🎧 🧠 🛠️ | 🚧 ⚠️ | 1.05M | **$8.00** in<br>**$40.00** out | Dec 11, 2026<br><sub>4d ago</sub> |
 | 7 | **[Nano Banana 3](https://openrouter.ai/google/gemini-nano-banana-3)**<br><sub>Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.…</sub> | **Google** | 👁️ 🎨 🧠 🛠️ | - | 131K | **$1.50** in<br>**$7.50** out | Dec 08, 2026<br><sub>7d ago</sub> |
 | 8 | **[Muse Ember 1.1](https://openrouter.ai/meta/muse-ember-1.1)**<br><sub>Muse Ember 1.1 is a lightweight execution model from Meta and the successor to Muse Ember</sub> | **Meta** | 👁️ 🎧 🎬 🧠 🛠️ | 🚧 ⚠️ | 1.05M | **$0.07** in<br>**$0.35** out | Dec 08, 2026<br><sub>7d ago</sub> |
