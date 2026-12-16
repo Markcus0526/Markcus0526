@@ -52,11 +52,11 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 <div align="center">
 
 <img src="https://img.shields.io/badge/Models_tracked-339-6366f1?style=for-the-badge" alt="Models tracked: 339">
-<img src="https://img.shields.io/badge/Free-12-22c55e?style=for-the-badge" alt="Free: 12">
+<img src="https://img.shields.io/badge/Free-11-22c55e?style=for-the-badge" alt="Free: 11">
 <img src="https://img.shields.io/badge/New_this_week-6-f97316?style=for-the-badge" alt="New this week: 6">
 <img src="https://img.shields.io/badge/Updated-2026--12--16-64748b?style=for-the-badge" alt="Updated: 2026-12-16">
 
-<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run 2026-12-16 06:11 UTC</sub>
+<sub>Live data from [OpenRouter](https://openrouter.ai/rankings) · refreshed daily · last run 2026-12-16 08:34 UTC</sub>
 
 </div>
 
@@ -104,16 +104,16 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 
 | # | Model | Provider | Capabilities | Restrictions | Intelligence | Tokens / week | Context | Max Output |
 |:-:|-------|:--------:|:------------:|:------------:|:------------:|:-------------:|:-------:|:----------:|
-| 🥇 | **[Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free)**<br><sub>Muse Ember 1.1 is a lightweight execution model from Meta and the successor to Muse Ember</sub> | **Meta** | 👁️ 🎧 🎬 🧠 🛠️ | ⚠️ | - | **22.6T** | 1.05M | 524K |
-| 🥈 | **[Nemotron 3 Ultra (free)](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free)**<br><sub>NVIDIA Nemotron 3 Ultra is an open frontier-reasoning and orchestration model from NVIDIA, with 55B active par…</sub> | **NVIDIA** | 🧠 🛠️ 🔓 | - | **12** | **3.4T** | 1M | 66K |
-| 🥉 | **[GLM 5.3 (free)](https://openrouter.ai/z-ai/glm-5.3:free)**<br><sub>GLM-5.3 is a large-scale reasoning model from Z.ai, built for complex software engineering and long-horizon ag…</sub> | **Z.ai** | 🧠 🛠️ 🔓 | - | **32** | - | 1.05M | 944K |
-| 4 | **[Nemotron 3.5 Super VL (free)](https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free)**<br><sub>NVIDIA Nemotron 3.5 Super VL is an open multimodal mixture-of-experts model from NVIDIA, with 12B active param…</sub> | **NVIDIA** | 👁️ 🎬 🧠 🛠️ 🔓 | - | **14** | - | 1M | 131K |
-| 5 | **[LFM3-1.7B (free)](https://openrouter.ai/liquid/lfm-3-1.7b:free)**<br><sub>A compact 1.7B-parameter text model with a 256K-token context, post-trained for agents, tool calling, and stru…</sub> | **LiquidAI** | 🧠 🛠️ 🔓 | - | **6** | - | 262K | 8K |
-| 6 | **[Nemotron 3.5 Lightning (free)](https://openrouter.ai/nvidia/nemotron-3.5-lightning:free)**<br><sub>NVIDIA Nemotron 3.5 Lightning is an open mixture-of-experts model from NVIDIA, with 3B active parameters out o…</sub> | **NVIDIA** | 🧠 🛠️ 🔓 | - | **6** | - | 1M | 66K |
-| 7 | **[Gemma 4 26B A4B (free)](https://openrouter.ai/google/gemma-4-26b-a4b-it:free)**<br><sub>Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind</sub> | **Google** | 👁️ 🎬 🧠 🛠️ 🔓 | - | **4** | - | 262K | 33K |
-| 8 | **[Gemma 4 31B (free)](https://openrouter.ai/google/gemma-4-31b-it:free)**<br><sub>Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with te…</sub> | **Google** | 👁️ 🎬 🧠 🛠️ 🔓 | - | **4** | - | 262K | 33K |
-| 9 | **[Toolcall Fast (free)](https://openrouter.ai/scaledown/toolcall-fast:free)** 🔥<br><sub>Toolcall-Fast is the same Constrained Decoding Model (CDM) as ScaleDown Toolcall, with input capped at 100k to…</sub> | **ScaleDown** | 🛠️ | - | - | - | 100K | 90K |
-| 10 | **[Flint 1.1 (free)](https://openrouter.ai/recursive/flint-v1.1:free)**<br><sub>Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of…</sub> | **Recursive** | 🧠 🛠️ 🔓 | - | - | - | 262K | 236K |
+| 🥇 | **[Nemotron 3 Ultra (free)](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free)**<br><sub>NVIDIA Nemotron 3 Ultra is an open frontier-reasoning and orchestration model from NVIDIA, with 55B active par…</sub> | **NVIDIA** | 🧠 🛠️ 🔓 | - | **12** | **3.4T** | 1M | 66K |
+| 🥈 | **[GLM 5.3 (free)](https://openrouter.ai/z-ai/glm-5.3:free)**<br><sub>GLM-5.3 is a large-scale reasoning model from Z.ai, built for complex software engineering and long-horizon ag…</sub> | **Z.ai** | 🧠 🛠️ 🔓 | - | **32** | - | 1.05M | 944K |
+| 🥉 | **[Nemotron 3.5 Super VL (free)](https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free)**<br><sub>NVIDIA Nemotron 3.5 Super VL is an open multimodal mixture-of-experts model from NVIDIA, with 12B active param…</sub> | **NVIDIA** | 👁️ 🎬 🧠 🛠️ 🔓 | - | **14** | - | 1M | 131K |
+| 4 | **[LFM3-1.7B (free)](https://openrouter.ai/liquid/lfm-3-1.7b:free)**<br><sub>A compact 1.7B-parameter text model with a 256K-token context, post-trained for agents, tool calling, and stru…</sub> | **LiquidAI** | 🧠 🛠️ 🔓 | - | **6** | - | 262K | 8K |
+| 5 | **[Nemotron 3.5 Lightning (free)](https://openrouter.ai/nvidia/nemotron-3.5-lightning:free)**<br><sub>NVIDIA Nemotron 3.5 Lightning is an open mixture-of-experts model from NVIDIA, with 3B active parameters out o…</sub> | **NVIDIA** | 🧠 🛠️ 🔓 | - | **6** | - | 1M | 66K |
+| 6 | **[Gemma 4 26B A4B (free)](https://openrouter.ai/google/gemma-4-26b-a4b-it:free)**<br><sub>Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind</sub> | **Google** | 👁️ 🎬 🧠 🛠️ 🔓 | - | **4** | - | 262K | 33K |
+| 7 | **[Gemma 4 31B (free)](https://openrouter.ai/google/gemma-4-31b-it:free)**<br><sub>Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with te…</sub> | **Google** | 👁️ 🎬 🧠 🛠️ 🔓 | - | **4** | - | 262K | 33K |
+| 8 | **[Toolcall Fast (free)](https://openrouter.ai/scaledown/toolcall-fast:free)** 🔥<br><sub>Toolcall-Fast is the same Constrained Decoding Model (CDM) as ScaleDown Toolcall, with input capped at 100k to…</sub> | **ScaleDown** | 🛠️ | - | - | - | 100K | 90K |
+| 9 | **[Flint 1.1 (free)](https://openrouter.ai/recursive/flint-v1.1:free)**<br><sub>Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of…</sub> | **Recursive** | 🧠 🛠️ 🔓 | - | - | - | 262K | 236K |
+| 10 | **[Toolcall (free)](https://openrouter.ai/scaledown/toolcall:free)**<br><sub>Toolcall is a Constrained Decoding Model (CDM) from ScaleDown</sub> | **ScaleDown** | 🛠️ | - | - | - | 1M | 900K |
 
 <sub>Free models with tool calling, which coding agents need · ordered by weekly usage (top 20 overall only), then Intelligence score, then release date</sub>
 
@@ -122,7 +122,7 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 | # | Model | Provider | Capabilities | Restrictions | Tokens / week | Trend | Price / 1M tokens |
 |:-:|-------|:--------:|:------------:|:------------:|:-------------:|:-----:|:-----------------:|
 | 🥇 | **[DeepSeek V4.1 Flash 1017](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017)**<br><sub>DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the…</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **84.6T**<br>`████████████` | 📈 +17% | **$0.045** in<br>**$0.25** out |
-| 🥈 | **[Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free)**<br><sub>Muse Ember 1.1 is a lightweight execution model from Meta and the successor to Muse Ember</sub> | **Meta** | 👁️ 🎧 🎬 🧠 🛠️ | ⚠️ | **22.6T**<br>`███░░░░░░░░░` | 📈 +17397% | **Free** |
+| 🥈 | **[muse-ember-1.1-20261208](https://openrouter.ai/meta/muse-ember-1.1-20261208:free)** | **Meta** | - | - | **22.6T**<br>`███░░░░░░░░░` | 📈 +17397% | - |
 | 🥉 | **[GLM 5.3 Flash](https://openrouter.ai/z-ai/glm-5.3-flash)**<br><sub>GLM-5.3-Flash is a native multimodal model from Z.ai</sub> | **Z.ai** | 👁️ 🎬 🧠 🛠️ 🔓 | 🚧 | **13.5T**<br>`██░░░░░░░░░░` | 📈 +0% | **$0.074** in<br>**$0.24** out |
 | 4 | **[DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)** 🔥<br><sub>DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **12.4T**<br>`██░░░░░░░░░░` | 🆕 new | **$0.30** in<br>**$1.20** out |
 | 5 | **[DeepSeek V4.1 Flash](https://openrouter.ai/deepseek/deepseek-v4.1-flash)**<br><sub>DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's C…</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | **12.4T**<br>`██░░░░░░░░░░` | 📉 -3% | **$0.05** in<br>**$0.48** out |
@@ -145,7 +145,7 @@ I am a **Full-Stack Engineer** passionate about building scalable, secure, and s
 | 5 | **[DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214)** 🔥<br><sub>DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use</sub> | **DeepSeek** | 👁️ 🧠 🛠️ 🔓 | - | 1.05M | **$0.30** in<br>**$1.20** out | Dec 14, 2026<br><sub>1d ago</sub> |
 | 6 | **[GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra)** 🔥<br><sub>GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work</sub> | **OpenAI** | 👁️ 🎧 🧠 🛠️ | 🚧 ⚠️ | 1.05M | **$8.00** in<br>**$40.00** out | Dec 11, 2026<br><sub>4d ago</sub> |
 | 7 | **[Nano Banana 3](https://openrouter.ai/google/gemini-nano-banana-3)**<br><sub>Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.…</sub> | **Google** | 👁️ 🎨 🧠 🛠️ | - | 131K | **$1.50** in<br>**$7.50** out | Dec 08, 2026<br><sub>7d ago</sub> |
-| 8 | **[Muse Ember 1.1 (free)](https://openrouter.ai/meta/muse-ember-1.1:free)**<br><sub>Muse Ember 1.1 is a lightweight execution model from Meta and the successor to Muse Ember</sub> | **Meta** | 👁️ 🎧 🎬 🧠 🛠️ | ⚠️ | 1.05M | **Free** | Dec 08, 2026<br><sub>7d ago</sub> |
+| 8 | **[Muse Ember 1.1](https://openrouter.ai/meta/muse-ember-1.1)**<br><sub>Muse Ember 1.1 is a lightweight execution model from Meta and the successor to Muse Ember</sub> | **Meta** | 👁️ 🎧 🎬 🧠 🛠️ | 🚧 ⚠️ | 1.05M | **$0.07** in<br>**$0.35** out | Dec 08, 2026<br><sub>7d ago</sub> |
 | 9 | **[Qwen4 35B A3B](https://openrouter.ai/qwen/qwen4-35b-a3b)**<br><sub>Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Q…</sub> | **Qwen** | 👁️ 🎬 🧠 🛠️ 🔓 | - | 1.05M | **$0.024** in<br>**$0.144** out | Dec 04, 2026<br><sub>12d ago</sub> |
 | 10 | **[MiniMax M4](https://openrouter.ai/minimax/minimax-m4)**<br><sub>MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total pa…</sub> | **MiniMax** | 👁️ 🎬 🧠 🛠️ | - | 1M | **$0.80** in<br>**$3.10** out | Dec 03, 2026<br><sub>12d ago</sub> |
 
